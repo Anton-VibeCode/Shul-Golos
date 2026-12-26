@@ -44,45 +44,27 @@
   .field input, .field textarea { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; padding: 13px 15px; border-radius: 12px; font-size: 15px; font-weight: 500; outline: none; font-family: inherit; transition: border-color .2s, box-shadow .2s; }
   .field input:focus, .field textarea:focus { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
 
-  /* ====== КАСТОМНЫЙ SELECT ====== */
   .custom-select { position: relative; }
-  .custom-select-btn {
-    width: 100%; display: flex; justify-content: space-between; align-items: center;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
-    color: #fff; padding: 13px 15px; border-radius: 12px;
-    font-size: 15px; font-weight: 500; cursor: pointer;
-    font-family: inherit; text-align: left;
-    transition: border-color .2s, box-shadow .2s;
-  }
+  .custom-select-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #fff; padding: 13px 15px; border-radius: 12px; font-size: 15px; font-weight: 500; cursor: pointer; font-family: inherit; text-align: left; transition: border-color .2s, box-shadow .2s; }
   .custom-select-btn:hover { border-color: rgba(255,255,255,.25); }
   .custom-select.open .custom-select-btn { border-color: #a78bfa; box-shadow: 0 0 0 1px #a78bfa; }
-  .custom-select.filled .custom-select-label { color: #fff; }
   .custom-select-label { color: #8b8b9e; }
+  .custom-select.filled .custom-select-label { color: #fff; }
   .custom-select-arrow { color: #8b8b9e; font-size: 11px; transition: transform .2s; flex-shrink: 0; margin-left: 8px; }
   .custom-select.open .custom-select-arrow { transform: rotate(180deg); }
-  .custom-select-list {
-    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
-    background: #14141f; border: 1px solid rgba(255,255,255,.15);
-    border-radius: 12px; padding: 6px;
-    max-height: 260px; overflow-y: auto; z-index: 50;
-    box-shadow: 0 16px 40px rgba(0,0,0,.6);
-  }
+  .custom-select-list { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #14141f; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 6px; max-height: 260px; overflow-y: auto; z-index: 50; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
   .custom-select-list[hidden] { display: none; }
-  .custom-select-option {
-    padding: 10px 12px; border-radius: 8px; cursor: pointer;
-    font-size: 14px; font-weight: 500; color: #c9c9dd;
-    transition: background .15s, color .15s;
-  }
+  .custom-select-option { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: #c9c9dd; transition: background .15s, color .15s; }
   .custom-select-option:hover { background: rgba(167, 139, 250, .2); color: #fff; }
   .custom-select-option.selected { background: rgba(167, 139, 250, .28); color: #fff; }
   .custom-select-option[data-value=""] { color: #8b8b9e; font-style: italic; }
-  .custom-select-option[data-value=""]:hover { color: #c9c9dd; }
 
   .btn-primary { width: 100%; padding: 16px; font-size: 17px; font-weight: 800; color: #07070d; background: linear-gradient(120deg, #a78bfa, #f472b6); border: none; border-radius: 14px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .3s; }
   .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px -8px rgba(167, 139, 250, .7); }
   .code-gate { text-align: center; padding: 40px 20px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); border-radius: 18px; }
   .code-gate .lock-icon { font-size: 44px; margin-bottom: 14px; }
   .code-gate h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
+  .code-gate h3.placeholder { color: #a1a1b5; font-weight: 700; font-size: 18px; }
   .code-gate p { color: #a1a1b5; font-size: 14px; margin-bottom: 18px; }
   .code-gate input { max-width: 260px; margin: 0 auto 12px; display: block; }
   .code-gate .error { color: #f87171; font-size: 14px; font-weight: 600; min-height: 18px; margin-top: 8px; }
@@ -126,30 +108,23 @@
 
     <div id="app" hidden>
       <div class="login-bar">
-        <button id="resetAccessBtn" type="button" class="reset" hidden>🗑️ Сбросить доступ</button>
+        <button id="resetAccessBtn" type="button" class="reset" hidden>🗑️ Выйти из админа</button>
         <button id="loginBtn" type="button">🔐 Войти как админ</button>
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v2.3</span>
+        <span class="version-tag" id="versionTag">v3.0</span>
       </div>
 
       <div class="tabs" id="tabs">
-        <button class="tab active" data-tab="nickname" type="button">🏷️ Погоняло года</button>
-        <button class="tab" data-tab="instigator" type="button">🔥 Подстрекатель года</button>
-        <button class="tab" data-tab="pidor" type="button">💀 ПИДОРАС года</button>
-        <button class="tab" data-tab="results" type="button">🏆 Итоги</button>
+        <button class="tab active" data-tab="nickname" type="button">Номинация 1</button>
+        <button class="tab" data-tab="instigator" type="button">Номинация 2</button>
+        <button class="tab" data-tab="pidor" type="button">Номинация 3</button>
+        <button class="tab" data-tab="results" type="button">Итоги</button>
       </div>
 
       <div class="panel" id="panel-nickname">
-        <div id="gate-nickname" class="code-gate">
-          <div class="lock-icon">🔒</div>
-          <h3>Номинация закрыта</h3>
-          <p>Введи код администратора, чтобы открыть голосование.</p>
-          <div class="field"><input id="codeNickname" type="text" placeholder="Код..."></div>
-          <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="nickname" type="button">Открыть</button>
-          <div class="error" id="error-nickname"></div>
-        </div>
+        <div id="gate-nickname" class="code-gate"></div>
         <div id="vote-nickname" class="card-box" hidden>
           <h2>Погоняло года</h2>
           <p class="sub">Выбери победителя и придумай ему погоняло.</p>
@@ -161,14 +136,7 @@
       </div>
 
       <div class="panel" id="panel-instigator" hidden>
-        <div id="gate-instigator" class="code-gate">
-          <div class="lock-icon">🔒</div>
-          <h3>Номинация закрыта</h3>
-          <p>Введи код администратора, чтобы открыть голосование.</p>
-          <div class="field"><input id="codeInstigator" type="text" placeholder="Код..."></div>
-          <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="instigator" type="button">Открыть</button>
-          <div class="error" id="error-instigator"></div>
-        </div>
+        <div id="gate-instigator" class="code-gate"></div>
         <div id="vote-instigator" class="card-box" hidden>
           <h2>Подстрекатель года</h2>
           <p class="sub">Кто больше всех подстрекал?</p>
@@ -179,14 +147,7 @@
       </div>
 
       <div class="panel" id="panel-pidor" hidden>
-        <div id="gate-pidor" class="code-gate">
-          <div class="lock-icon">🔒</div>
-          <h3>Номинация закрыта</h3>
-          <p>Введи код администратора, чтобы открыть голосование.</p>
-          <div class="field"><input id="codePidor" type="text" placeholder="Код..."></div>
-          <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="pidor" type="button">Открыть</button>
-          <div class="error" id="error-pidor"></div>
-        </div>
+        <div id="gate-pidor" class="code-gate"></div>
         <div id="vote-pidor" class="card-box" hidden>
           <h2>ПИДОРАС года</h2>
           <p class="sub">Ну ты понял.</p>
@@ -197,14 +158,7 @@
       </div>
 
       <div class="panel" id="panel-results" hidden>
-        <div id="gate-results" class="code-gate">
-          <div class="lock-icon">🔒</div>
-          <h3>Итоги закрыты</h3>
-          <p>Введи код администратора, чтобы посмотреть результаты.</p>
-          <div class="field"><input id="codeResults" type="text" placeholder="Код..."></div>
-          <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="results" type="button">Открыть</button>
-          <div class="error" id="error-results"></div>
-        </div>
+        <div id="gate-results" class="code-gate"></div>
         <div id="resultsContent" hidden>
           <h2 class="section-title">1. Основные номинации <span id="adminBadge" class="admin-badge" hidden>ADMIN</span></h2>
           <div id="mainResultsList"></div>
@@ -218,56 +172,41 @@
   <div class="toast" id="toast"></div>
 
 <script>
-  /* ============================================================
-     НАСТРОЙКИ SUPABASE
-     ============================================================ */
   const SUPABASE_URL = 'https://thdxqklreiiytfocbrsh.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoZHhxa2xyZWlpeXRmb2NicnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDk4NzEsImV4cCI6MjExMzg4NTg3MX0.onKaunMMnZG45BPT3f-WEStHXIRUAwK1PreTjuFJ1HA';
 
-  /* ============================================================
-     ДАННЫЕ
-     ============================================================ */
   const PARTICIPANTS = ['Саня','Артём','Антон','Андрей','Кирилл','Илья','Пахом','Глебов','Леша','Кирилл Джей','Ден Егор'];
   const MAIN_NOMINATIONS = ['Тухлый Дотер года','Кринж года','Грязнулька года','Ниче не эт самое года','Мем года','База года','Тиктокер года','Провокатор года','ОКАК года','Нихуя себе','Водитель года','Шуль'];
   const ADMIN_CODES = { nickname: 'SHULBABA', instigator: 'PUPSIK_ZLOY', pidor: 'PUPSIK_PIDOR', results: 'ZALUPA' };
   const RESET_CONFIRM_CODE = 'DA';
+  const TAB_DEFS = [
+    { key: 'nickname',   unlockedLabel: '🏷️ Погоняло года',        lockedLabel: 'Номинация 1' },
+    { key: 'instigator', unlockedLabel: '🔥 Подстрекатель года',    lockedLabel: 'Номинация 2' },
+    { key: 'pidor',      unlockedLabel: '💀 ПИДОРАС года',          lockedLabel: 'Номинация 3' },
+    { key: 'results',    unlockedLabel: '🏆 Итоги',                 lockedLabel: 'Итоги' }
+  ];
+
+  const nominationState = { nickname: false, instigator: false, pidor: false, results: false };
+  let isAdmin = false;
 
   function normalizeCode(s) { return String(s).trim().toUpperCase().replace(/\s+/g, ''); }
 
-  /* ============================================================
-     SUPABASE — ЛЕНИВАЯ ИНИЦИАЛИЗАЦИЯ
-     ============================================================ */
   let sb = null;
   function getSupabase() {
     if (sb !== null) return sb;
     try {
-      if (typeof window.supabase === 'undefined') {
-        console.warn('Supabase lib не загружена (CDN заблокирован?)');
-        return null;
-      }
-      if (!SUPABASE_URL || SUPABASE_URL.indexOf('ТВОЙ') !== -1) {
-        console.warn('Supabase URL не настроен');
-        return null;
-      }
+      if (typeof window.supabase === 'undefined') return null;
+      if (!SUPABASE_URL || SUPABASE_URL.indexOf('ТВОЙ') !== -1) return null;
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       return sb;
-    } catch (e) {
-      console.error('Ошибка инициализации Supabase:', e);
-      return null;
-    }
+    } catch (e) { console.error(e); return null; }
   }
 
-  /* ============================================================
-     ХЕЛПЕРЫ
-     ============================================================ */
   const toastEl = document.getElementById('toast');
   let toastTimer;
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200); }
   function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
 
-  /* ============================================================
-     КАСТОМНЫЙ SELECT
-     ============================================================ */
   function closeAllCustomSelects() {
     document.querySelectorAll('.custom-select').forEach(w => {
       w.classList.remove('open');
@@ -295,20 +234,12 @@
       <input type="hidden" id="${selectId}" value="">
     `;
     mountEl.appendChild(wrap);
-
     const btn = wrap.querySelector('.custom-select-btn');
     const list = wrap.querySelector('.custom-select-list');
     const label = wrap.querySelector('.custom-select-label');
     const input = wrap.querySelector('input[type=hidden]');
-
-    function applyValue(val) {
-      input.value = val;
-      label.textContent = val || placeholder;
-      wrap.classList.toggle('filled', !!val);
-    }
-
+    function applyValue(val) { input.value = val; label.textContent = val || placeholder; wrap.classList.toggle('filled', !!val); }
     if (initialValue) applyValue(initialValue);
-
     btn.addEventListener('click', e => {
       e.stopPropagation();
       const wasOpen = !list.hidden;
@@ -316,12 +247,9 @@
       if (!wasOpen) {
         list.hidden = false;
         wrap.classList.add('open');
-        list.querySelectorAll('.custom-select-option').forEach(o => {
-          o.classList.toggle('selected', !!input.value && o.dataset.value === input.value);
-        });
+        list.querySelectorAll('.custom-select-option').forEach(o => o.classList.toggle('selected', !!input.value && o.dataset.value === input.value));
       }
     });
-
     list.querySelectorAll('.custom-select-option').forEach(opt => {
       opt.addEventListener('click', e => {
         e.stopPropagation();
@@ -330,7 +258,6 @@
         wrap.classList.remove('open');
       });
     });
-
     return wrap;
   }
 
@@ -347,23 +274,16 @@
     if (list) list.hidden = true;
   }
 
-  /* Монтируем кастомные селекты в формах голосования */
   buildCustomSelect(document.getElementById('wrap-nicknameWinner'), 'nicknameWinner', PARTICIPANTS, '— выбери участника —');
   buildCustomSelect(document.getElementById('wrap-instigatorWinner'), 'instigatorWinner', PARTICIPANTS, '— выбери участника —');
   buildCustomSelect(document.getElementById('wrap-pidorWinner'), 'pidorWinner', PARTICIPANTS, '— выбери участника —');
 
-  /* ============================================================
-     ПРИВЕТСТВИЕ → ПРИЛОЖЕНИЕ
-     ============================================================ */
   document.getElementById('continueBtn').addEventListener('click', () => {
     document.getElementById('welcomeScreen').hidden = true;
     document.getElementById('app').hidden = false;
     switchTab('nickname');
   });
 
-  /* ============================================================
-     ВКЛАДКИ
-     ============================================================ */
   const tabs = document.querySelectorAll('.tab');
   const panels = { nickname: document.getElementById('panel-nickname'), instigator: document.getElementById('panel-instigator'), pidor: document.getElementById('panel-pidor'), results: document.getElementById('panel-results') };
   function switchTab(name) {
@@ -373,48 +293,104 @@
   }
   tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
 
-  /* ============================================================
-     РАЗБЛОКИРОВКА ПО КОДАМ
-     ============================================================ */
-  document.querySelectorAll('[data-unlock]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.unlock;
-      const inputId = key === 'nickname' ? 'codeNickname' :
-                      key === 'instigator' ? 'codeInstigator' :
-                      key === 'pidor' ? 'codePidor' : 'codeResults';
-      const input = document.getElementById(inputId);
-      const errEl = document.getElementById('error-' + key);
-      const code = normalizeCode(input.value);
-      if (code === ADMIN_CODES[key]) {
-        localStorage.setItem('shul_unlock_' + key, '1');
-        errEl.textContent = '';
-        openGate(key);
-      } else { errEl.textContent = 'Неверный код'; }
-    });
-  });
-  function openGate(key) {
-    document.getElementById('gate-' + key).hidden = true;
-    const contentId = key === 'results' ? 'resultsContent' :
-                      key === 'instigator' ? 'vote-instigator' :
-                      key === 'pidor' ? 'vote-pidor' : 'vote-nickname';
-    document.getElementById(contentId).hidden = false;
-    if (key === 'results') loadResults();
+  /* ==================== ГЛОБАЛЬНОЕ СОСТОЯНИЕ ==================== */
+  async function loadNominationState() {
+    const client = getSupabase();
+    if (!client) { renderUI(); return; }
+    try {
+      const { data, error } = await client.from('nomination_state').select('key, unlocked');
+      if (error) throw error;
+      Object.keys(nominationState).forEach(k => nominationState[k] = false);
+      (data || []).forEach(row => { if (row.key in nominationState) nominationState[row.key] = !!row.unlocked; });
+    } catch (e) { console.error('Ошибка загрузки состояния:', e); }
+    renderUI();
   }
-  ['nickname','instigator','pidor','results'].forEach(key => { if (localStorage.getItem('shul_unlock_' + key) === '1') openGate(key); });
 
-  /* ============================================================
-     АДМИН — ВХОД ЧЕРЕЗ SUPABASE AUTH
-     ============================================================ */
-  let isAdmin = false;
+  async function unlockNomination(key) {
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    try {
+      const { error } = await client.from('nomination_state')
+        .update({ unlocked: true, unlocked_at: new Date().toISOString() })
+        .eq('key', key);
+      if (error) throw error;
+      toast('Открыто для всех 🎉');
+      await loadNominationState();
+    } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
+  }
+
+  async function tryUnlock(key) {
+    if (!isAdmin) { toast('Только админ может открыть'); return; }
+    const input = document.getElementById('code-' + key);
+    const errEl = document.getElementById('error-' + key);
+    if (!input || !errEl) return;
+    const code = normalizeCode(input.value);
+    if (code !== ADMIN_CODES[key]) { errEl.textContent = 'Неверный код'; return; }
+    errEl.textContent = '';
+    await unlockNomination(key);
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-unlock]');
+    if (!btn) return;
+    e.preventDefault();
+    tryUnlock(btn.dataset.unlock);
+  });
+
+  /* ==================== РЕНДЕР UI ==================== */
+  function renderTabs() {
+    tabs.forEach((tab, i) => {
+      const def = TAB_DEFS[i];
+      tab.textContent = nominationState[def.key] ? def.unlockedLabel : def.lockedLabel;
+    });
+  }
+
+  function renderGate(key) {
+    const gate = document.getElementById('gate-' + key);
+    const isResults = key === 'results';
+    const placeholderText = isResults ? 'Дождитесь конца мероприятия' : 'Дождитесь объявления номинации';
+
+    if (!isAdmin) {
+      gate.innerHTML = `<div class="lock-icon">🔒</div><h3 class="placeholder">⏳ ${placeholderText}</h3>`;
+      return;
+    }
+
+    gate.innerHTML = `
+      <div class="lock-icon">🔒</div>
+      <h3>Номинация закрыта</h3>
+      <p>Введи код, чтобы ${isResults ? 'открыть итоги' : 'открыть номинацию'} для всех.</p>
+      <div class="field"><input id="code-${key}" type="text" placeholder="Код..."></div>
+      <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="${key}" type="button">${isResults ? 'Открыть итоги для всех' : 'Открыть номинацию для всех'}</button>
+      <div class="error" id="error-${key}"></div>
+    `;
+  }
+
+  function renderUI() {
+    renderTabs();
+    TAB_DEFS.forEach(def => renderGate(def.key));
+    ['nickname','instigator','pidor'].forEach(key => {
+      const unlocked = nominationState[key];
+      document.getElementById('gate-' + key).hidden = unlocked;
+      document.getElementById('vote-' + key).hidden = !unlocked;
+    });
+    const resultsUnlocked = nominationState.results;
+    document.getElementById('gate-results').hidden = resultsUnlocked;
+    document.getElementById('resultsContent').hidden = !resultsUnlocked;
+    if (resultsUnlocked && !panels.results.hidden) loadResults();
+  }
+
+  /* ==================== АДМИН ==================== */
   async function checkAdmin() {
     const client = getSupabase();
-    if (!client) return;
+    if (!client) { renderUI(); return; }
     try {
       const { data: { session } } = await client.auth.getSession();
       isAdmin = !!(session && session.user);
-      updateAdminUI();
-    } catch (e) { /* ignore */ }
+    } catch (e) { isAdmin = false; }
+    updateAdminUI();
+    renderUI();
   }
+
   function updateAdminUI() {
     const badge = document.getElementById('adminBadge');
     if (badge) badge.hidden = !isAdmin;
@@ -423,38 +399,32 @@
     const resetBtn = document.getElementById('resetAccessBtn');
     if (resetBtn) resetBtn.hidden = !isAdmin;
   }
+
   document.getElementById('loginBtn').addEventListener('click', async () => {
     const client = getSupabase();
     if (!client) { toast('Supabase не настроен'); return; }
-    if (isAdmin) { await client.auth.signOut(); isAdmin = false; updateAdminUI(); toast('Вы вышли'); return; }
+    if (isAdmin) { await client.auth.signOut(); isAdmin = false; updateAdminUI(); renderUI(); toast('Вы вышли'); return; }
     const email = prompt('Email администратора:');
     if (!email) return;
     const password = prompt('Пароль:');
     if (!password) return;
     const { error } = await client.auth.signInWithPassword({ email, password });
     if (error) { toast('Ошибка входа: ' + error.message); return; }
-    isAdmin = true; updateAdminUI(); toast('Вы вошли как админ 🔓');
-    if (!document.getElementById('gate-results').hidden) renderMainResults();
+    isAdmin = true; updateAdminUI(); renderUI(); toast('Вы вошли как админ 🔓');
   });
 
-  /* ============================================================
-     СБРОС ДОСТУПА (только админ + код подтверждения DA)
-     ============================================================ */
   document.getElementById('resetAccessBtn').addEventListener('click', async () => {
     if (!isAdmin) { toast('Только для админа'); return; }
-    const code = prompt('Сброс удалит все разблокировки и выйдет из админа.\nВведи код подтверждения:');
+    const code = prompt('Выйти из админа?\nВведи код подтверждения:');
     if (code === null) return;
     if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
     const client = getSupabase();
     if (client && isAdmin) { try { await client.auth.signOut(); } catch (e) {} }
-    Object.keys(localStorage).forEach(k => { if (k.startsWith('shul_')) localStorage.removeItem(k); });
-    toast('Доступ сброшен, перезагружаем...');
-    setTimeout(() => location.reload(), 400);
+    isAdmin = false; updateAdminUI(); renderUI();
+    toast('Вы вышли из админа');
   });
 
-  /* ============================================================
-     ОТПРАВКА ГОЛОСОВ (В SUPABASE)
-     ============================================================ */
+  /* ==================== ОТПРАВКА ГОЛОСОВ ==================== */
   async function submitVote(type, voter, winner, nickname) {
     if (!voter || !winner) { toast('Заполни все поля! ✍️'); return; }
     const payload = { nomination_type: type, voter_name: voter, target_name: winner, nickname: nickname || null };
@@ -490,9 +460,7 @@
     resetCustomSelectById('pidorWinner');
   });
 
-  /* ============================================================
-     ИТОГИ: ОСНОВНЫЕ (ИЗ SUPABASE, РЕДАКТИРУЕТ ТОЛЬКО АДМИН)
-     ============================================================ */
+  /* ==================== ИТОГИ: ОСНОВНЫЕ ==================== */
   async function renderMainResults() {
     const container = document.getElementById('mainResultsList');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
@@ -544,9 +512,7 @@
     }
   }
 
-  /* ============================================================
-     ИТОГИ: СПЕЦИАЛЬНЫЕ (ИЗ SUPABASE)
-     ============================================================ */
+  /* ==================== ИТОГИ: СПЕЦИАЛЬНЫЕ ==================== */
   async function loadSpecialResults() {
     const container = document.getElementById('specialResultsList');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
@@ -582,14 +548,11 @@
         continue;
       }
 
-      // Группируем по человеку: { count, nicknames[] }
       const people = {};
       data.forEach(r => {
         if (!people[r.target_name]) people[r.target_name] = { count: 0, nicknames: [] };
         people[r.target_name].count++;
-        if (t.key === 'nickname' && r.nickname) {
-          people[r.target_name].nicknames.push(r.nickname);
-        }
+        if (t.key === 'nickname' && r.nickname) people[r.target_name].nicknames.push(r.nickname);
       });
 
       const sorted = Object.entries(people).sort((a, b) => b[1].count - a[1].count);
@@ -600,16 +563,11 @@
       sorted.forEach(([name, info], i) => {
         const row = document.createElement('div');
         row.className = 'result-row' + (info.count === max ? ' leader' : '');
-
         let nickHtml = '';
         if (t.key === 'nickname' && info.nicknames.length) {
-          nickHtml = '<div class="nicknames">' +
-            info.nicknames.map(n => '<span class="nick-chip">' + escapeHtml(n) + '</span>').join('') +
-            '</div>';
+          nickHtml = '<div class="nicknames">' + info.nicknames.map(n => '<span class="nick-chip">' + escapeHtml(n) + '</span>').join('') + '</div>';
         }
-
-        row.innerHTML =
-          '<span class="place">' + (i + 1) + '</span>' +
+        row.innerHTML = '<span class="place">' + (i + 1) + '</span>' +
           '<div class="res-person"><div class="name">' + escapeHtml(name) + '</div>' + nickHtml + '</div>' +
           '<span class="count">' + info.count + '</span>';
         list.appendChild(row);
@@ -619,34 +577,39 @@
     }
   }
 
-  function loadResults() { if (document.getElementById('gate-results').hidden) { renderMainResults(); loadSpecialResults(); } }
+  function loadResults() {
+    if (!nominationState.results) return;
+    if (document.getElementById('gate-results').hidden) {
+      renderMainResults();
+      loadSpecialResults();
+    }
+  }
 
-  /* ============================================================
-     REALTIME
-     ============================================================ */
+  /* ==================== REALTIME ==================== */
   function initRealtime() {
     const client = getSupabase(); if (!client) return;
     try {
-      client.channel('special-votes-channel').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'special_votes' }, () => {
-        if (!document.getElementById('gate-results').hidden) loadSpecialResults();
-      }).subscribe();
+      client.channel('special-votes-channel')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'special_votes' }, () => {
+          if (nominationState.results && !panels.results.hidden) loadSpecialResults();
+        }).subscribe();
+      client.channel('state-channel')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'nomination_state' }, () => {
+          loadNominationState();
+        }).subscribe();
     } catch (e) { console.warn(e); }
   }
 
-  /* ============================================================
-     СТАТУС-БЕЙДЖ
-     ============================================================ */
   function updateStatusBadge() {
     const badge = document.getElementById('statusBadge');
     if (getSupabase()) { badge.className = 'status-badge online'; badge.textContent = '🟢 Онлайн — голоса общие'; }
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  /* ============================================================
-     ИНИЦИАЛИЗАЦИЯ
-     ============================================================ */
-  console.log('%cSHUL 2026 v2.3 loaded', 'color:#a78bfa;font-weight:bold;');
+  console.log('%cSHUL 2026 v3.0 loaded', 'color:#a78bfa;font-weight:bold;');
   updateStatusBadge();
+  renderUI();
+  loadNominationState();
   checkAdmin();
   initRealtime();
 </script>
