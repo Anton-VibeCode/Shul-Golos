@@ -93,7 +93,15 @@
       </div>
 
       <div class="panel" id="panel-nickname">
-        <div class="card-box">
+        <div id="gate-nickname" class="code-gate">
+          <div class="lock-icon">🔒</div>
+          <h3>Номинация закрыта</h3>
+          <p>Введи код администратора, чтобы открыть голосование.</p>
+          <div class="field"><input id="codeNickname" type="text" placeholder="Код..."></div>
+          <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="nickname" type="button">Открыть</button>
+          <div class="error" id="error-nickname"></div>
+        </div>
+        <div id="vote-nickname" class="card-box" hidden>
           <h2>Погоняло года</h2>
           <p class="sub">Выбери победителя и придумай ему погоняло.</p>
           <div class="field"><label>Кто голосует</label><input id="nicknameVoter" type="text" placeholder="Твоё имя"></div>
@@ -172,7 +180,9 @@
      ============================================================ */
   const PARTICIPANTS = ['Саня','Артём','Антон','Андрей','Кирилл','Илья','Пахом','Глебов','Леша','Кирилл Джей','Ден Егор'];
   const MAIN_NOMINATIONS = ['Тухлый Дотер года','Кринж года','Грязнулька года','Ниче не эт самое года','Мем года','База года','Тиктокер года','Провокатор года','ОКАК года','Нихуя себе','Водитель года','Шуль'];
-  const ADMIN_CODES = { instigator: 'PUPSIK_ZLOY', pidor: 'PUPSIK_PIDOR', results: 'ZALUPA' };
+  const ADMIN_CODES = { nickname: 'SHULBABA', instigator: 'PUPSIK_ZLOY', pidor: 'PUPSIK_PIDOR', results: 'ZALUPA' };
+
+  function normalizeCode(s) { return String(s).trim().toUpperCase().replace(/\s+/g, ''); }
 
   /* ============================================================
      SUPABASE — ЛЕНИВАЯ ИНИЦИАЛИЗАЦИЯ
@@ -235,10 +245,12 @@
   document.querySelectorAll('[data-unlock]').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.unlock;
-      const inputId = key === 'instigator' ? 'codeInstigator' : key === 'pidor' ? 'codePidor' : 'codeResults';
+      const inputId = key === 'nickname' ? 'codeNickname' :
+                      key === 'instigator' ? 'codeInstigator' :
+                      key === 'pidor' ? 'codePidor' : 'codeResults';
       const input = document.getElementById(inputId);
       const errEl = document.getElementById('error-' + key);
-      const code = input.value.trim().toUpperCase();
+      const code = normalizeCode(input.value);
       if (code === ADMIN_CODES[key]) {
         localStorage.setItem('shul_unlock_' + key, '1');
         errEl.textContent = '';
@@ -248,11 +260,13 @@
   });
   function openGate(key) {
     document.getElementById('gate-' + key).hidden = true;
-    const contentId = key === 'results' ? 'resultsContent' : key === 'instigator' ? 'vote-instigator' : 'vote-pidor';
+    const contentId = key === 'results' ? 'resultsContent' :
+                      key === 'instigator' ? 'vote-instigator' :
+                      key === 'pidor' ? 'vote-pidor' : 'vote-nickname';
     document.getElementById(contentId).hidden = false;
     if (key === 'results') loadResults();
   }
-  ['instigator','pidor','results'].forEach(key => { if (localStorage.getItem('shul_unlock_' + key) === '1') openGate(key); });
+  ['nickname','instigator','pidor','results'].forEach(key => { if (localStorage.getItem('shul_unlock_' + key) === '1') openGate(key); });
 
   /* ============================================================
      АДМИН — ВХОД ЧЕРЕЗ SUPABASE AUTH
