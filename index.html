@@ -162,10 +162,10 @@
 
 <script>
   /* ============================================================
-     НАСТРОЙКИ SUPABASE — ЗАМЕНИ НА СВОИ
+     НАСТРОЙКИ SUPABASE
      ============================================================ */
-  const SUPABASE_URL = 'https://ТВОЙ-ПРОЕКТ.supabase.co';
-  const SUPABASE_ANON_KEY = 'ТВОЙ-ANON-КЛЮЧ';
+  const SUPABASE_URL = 'https://thdxqklreiiytfocbrsh.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoZHhxa2xyZWlpeXRmb2NicnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDk4NzEsImV4cCI6MjExMzg4NTg3MX0.onKaunMMnZG45BPT3f-WEStHXIRUAwK1PreTjuFJ1HA';
 
   /* ============================================================
      ДАННЫЕ
@@ -181,11 +181,20 @@
   function getSupabase() {
     if (sb !== null) return sb;
     try {
-      if (typeof window.supabase === 'undefined') return null;
-      if (!SUPABASE_URL || SUPABASE_URL.indexOf('ТВОЙ') !== -1) return null;
+      if (typeof window.supabase === 'undefined') {
+        console.warn('Supabase lib не загружена (CDN заблокирован?)');
+        return null;
+      }
+      if (!SUPABASE_URL || SUPABASE_URL.indexOf('ТВОЙ') !== -1) {
+        console.warn('Supabase URL не настроен');
+        return null;
+      }
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       return sb;
-    } catch (e) { return null; }
+    } catch (e) {
+      console.error('Ошибка инициализации Supabase:', e);
+      return null;
+    }
   }
 
   /* ============================================================
@@ -265,12 +274,14 @@
     if (loginBtn) loginBtn.textContent = isAdmin ? '✅ Админ' : '🔐 Войти как админ';
   }
   document.getElementById('loginBtn').addEventListener('click', async () => {
-    if (isAdmin) { await getSupabase().auth.signOut(); isAdmin = false; updateAdminUI(); toast('Вы вышли'); return; }
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    if (isAdmin) { await client.auth.signOut(); isAdmin = false; updateAdminUI(); toast('Вы вышли'); return; }
     const email = prompt('Email администратора:');
     if (!email) return;
     const password = prompt('Пароль:');
     if (!password) return;
-    const { error } = await getSupabase().auth.signInWithPassword({ email, password });
+    const { error } = await client.auth.signInWithPassword({ email, password });
     if (error) { toast('Ошибка входа: ' + error.message); return; }
     isAdmin = true; updateAdminUI(); toast('Вы вошли как админ 🔓');
     if (!document.getElementById('gate-results').hidden) renderMainResults();
@@ -331,12 +342,12 @@
       const saved = winners[idx] || '';
       const row = document.createElement('div');
       row.className = 'result-row';
-      row.innerHTML = `<span class="place">${idx + 1}</span><span class="name">${escapeHtml(nom)}</span><span class="count">${saved ? escapeHtml(saved) : '—'}</span>`;
+      row.innerHTML = '<span class="place">' + (idx + 1) + '</span><span class="name">' + escapeHtml(nom) + '</span><span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span>';
 
       if (isAdmin) {
         const edit = document.createElement('div');
         edit.className = 'admin-edit';
-        edit.innerHTML = `<select id="main-edit-${idx}"><option value="">— выбрать —</option>${PARTICIPANTS.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('')}</select><button type="button" data-save-main="${idx}">Сохранить</button>`;
+        edit.innerHTML = '<select id="main-edit-' + idx + '"><option value="">— выбрать —</option>' + PARTICIPANTS.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + '</option>').join('') + '</select><button type="button" data-save-main="' + idx + '">Сохранить</button>';
         container.appendChild(row);
         container.appendChild(edit);
       } else {
@@ -355,7 +366,6 @@
           toast('Сохранено ✅'); renderMainResults();
         });
       });
-      // восстановить значения
       MAIN_NOMINATIONS.forEach((_, idx) => { const s = winners[idx]; if (s) { const el = document.getElementById('main-edit-' + idx); if (el) el.value = s; } });
     }
   }
@@ -379,7 +389,7 @@
       const data = allRows.filter(r => r.nomination_type === t.key);
       const block = document.createElement('div');
       block.style.marginBottom = '24px';
-      block.innerHTML = `<h3 style="font-size:16px;margin-bottom:10px;color:#c9c9dd;">${t.label}</h3>`;
+      block.innerHTML = '<h3 style="font-size:16px;margin-bottom:10px;color:#c9c9dd;">' + t.label + '</h3>';
       if (!data.length) { block.innerHTML += '<p style="color:#55556a;font-size:14px;">Пока нет голосов</p>'; container.appendChild(block); continue; }
       const counts = {}; data.forEach(r => counts[r.target_name] = (counts[r.target_name] || 0) + 1);
       const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -387,7 +397,7 @@
       const list = document.createElement('div'); list.className = 'results-list';
       sorted.forEach(([name, count], i) => {
         const row = document.createElement('div'); row.className = 'result-row' + (count === max ? ' leader' : '');
-        row.innerHTML = `<span class="place">${i + 1}</span><span class="name">${escapeHtml(name)}</span><span class="count">${count}</span>`;
+        row.innerHTML = '<span class="place">' + (i + 1) + '</span><span class="name">' + escapeHtml(name) + '</span><span class="count">' + count + '</span>';
         list.appendChild(row);
       });
       block.appendChild(list); container.appendChild(block);
