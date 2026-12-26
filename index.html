@@ -90,6 +90,8 @@
   .login-bar button:hover { background: rgba(255,255,255,.12); }
   .login-bar button.reset { border-color: rgba(239, 68, 68, .4); color: #f87171; background: rgba(239, 68, 68, .1); }
   .login-bar button.reset:hover { background: rgba(239, 68, 68, .22); }
+  .login-bar button.reset-progress { border-color: rgba(251, 191, 36, .45); color: #fbbf24; background: rgba(251, 191, 36, .1); }
+  .login-bar button.reset-progress:hover { background: rgba(251, 191, 36, .22); }
   .login-bar button[hidden] { display: none; }
   .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(24px); background: rgba(20, 20, 35, .96); border: 1px solid rgba(255,255,255,.15); padding: 14px 24px; border-radius: 14px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 100; box-shadow: 0 12px 50px rgba(0,0,0,.6); max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -108,12 +110,13 @@
 
     <div id="app" hidden>
       <div class="login-bar">
-        <button id="resetAccessBtn" type="button" class="reset" hidden>🗑️ Выйти из админа</button>
+        <button id="resetProgressBtn" type="button" class="reset-progress" hidden>🔄 Сбросить прогресс</button>
+        <button id="resetAccessBtn" type="button" class="reset" hidden>🚪 Выйти из админа</button>
         <button id="loginBtn" type="button">🔐 Войти как админ</button>
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v3.0</span>
+        <span class="version-tag" id="versionTag">v3.1</span>
       </div>
 
       <div class="tabs" id="tabs">
@@ -293,7 +296,6 @@
   }
   tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
 
-  /* ==================== ГЛОБАЛЬНОЕ СОСТОЯНИЕ ==================== */
   async function loadNominationState() {
     const client = getSupabase();
     if (!client) { renderUI(); return; }
@@ -337,7 +339,6 @@
     tryUnlock(btn.dataset.unlock);
   });
 
-  /* ==================== РЕНДЕР UI ==================== */
   function renderTabs() {
     tabs.forEach((tab, i) => {
       const def = TAB_DEFS[i];
@@ -379,7 +380,6 @@
     if (resultsUnlocked && !panels.results.hidden) loadResults();
   }
 
-  /* ==================== АДМИН ==================== */
   async function checkAdmin() {
     const client = getSupabase();
     if (!client) { renderUI(); return; }
@@ -398,6 +398,8 @@
     if (loginBtn) loginBtn.textContent = isAdmin ? '✅ Админ' : '🔐 Войти как админ';
     const resetBtn = document.getElementById('resetAccessBtn');
     if (resetBtn) resetBtn.hidden = !isAdmin;
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+    if (resetProgressBtn) resetProgressBtn.hidden = !isAdmin;
   }
 
   document.getElementById('loginBtn').addEventListener('click', async () => {
@@ -424,7 +426,23 @@
     toast('Вы вышли из админа');
   });
 
-  /* ==================== ОТПРАВКА ГОЛОСОВ ==================== */
+  document.getElementById('resetProgressBtn').addEventListener('click', async () => {
+    if (!isAdmin) { toast('Только для админа'); return; }
+    const code = prompt('Сброс закроет все открытые номинации и итоги.\nВведи код подтверждения:');
+    if (code === null) return;
+    if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    try {
+      const { error } = await client.from('nomination_state')
+        .update({ unlocked: false, unlocked_at: null })
+        .in('key', ['nickname','instigator','pidor','results']);
+      if (error) throw error;
+      toast('Прогресс сброшен 🔄');
+      await loadNominationState();
+    } catch (e) { toast('Ошибка: ' + e.message); }
+  });
+
   async function submitVote(type, voter, winner, nickname) {
     if (!voter || !winner) { toast('Заполни все поля! ✍️'); return; }
     const payload = { nomination_type: type, voter_name: voter, target_name: winner, nickname: nickname || null };
@@ -460,7 +478,6 @@
     resetCustomSelectById('pidorWinner');
   });
 
-  /* ==================== ИТОГИ: ОСНОВНЫЕ ==================== */
   async function renderMainResults() {
     const container = document.getElementById('mainResultsList');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
@@ -512,7 +529,6 @@
     }
   }
 
-  /* ==================== ИТОГИ: СПЕЦИАЛЬНЫЕ ==================== */
   async function loadSpecialResults() {
     const container = document.getElementById('specialResultsList');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
@@ -585,7 +601,6 @@
     }
   }
 
-  /* ==================== REALTIME ==================== */
   function initRealtime() {
     const client = getSupabase(); if (!client) return;
     try {
@@ -606,7 +621,7 @@
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  console.log('%cSHUL 2026 v3.0 loaded', 'color:#a78bfa;font-weight:bold;');
+  console.log('%cSHUL 2026 v3.1 loaded', 'color:#a78bfa;font-weight:bold;');
   updateStatusBadge();
   renderUI();
   loadNominationState();
