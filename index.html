@@ -78,10 +78,16 @@
   .result-row .count { font-weight: 800; color: #fbbf24; flex-shrink: 0; }
   .result-row.leader { border-color: #fbbf24; background: rgba(251, 191, 36, .08); }
 
-  /* Предсказание-бейдж слева */
+  /* Правая группа: бейдж предсказания вплотную к победителю */
+  .result-row .right-group {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+  }
+
+  /* Бейдж предсказания (авто-ширина, примыкает к победителю) */
   .pred-badge {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 122px; padding: 5px 10px; box-sizing: border-box;
+    display: inline-block;
+    min-width: 44px; max-width: 160px;
+    padding: 5px 10px;
     border-radius: 8px; font-size: 12px; font-weight: 700;
     flex-shrink: 0; white-space: nowrap; overflow: hidden;
     text-overflow: ellipsis; position: relative;
@@ -162,7 +168,7 @@
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v4.1.1</span>
+        <span class="version-tag" id="versionTag">v4.1.2</span>
       </div>
 
       <div class="tabs" id="tabs">
@@ -779,7 +785,6 @@
       const saved = winners[idx] || '';
       const pred = preds[idx] || '';
 
-      // Бейдж предсказания (слева)
       let predCls = 'pred-badge pred-empty';
       let predText = '—';
       let predTitle = 'Нет предсказания';
@@ -792,11 +797,15 @@
       }
       const predBadge = `<span class="${predCls}" title="${escapeHtml(predTitle)}">${escapeHtml(predText)}</span>`;
 
+      // НОВАЯ СТРУКТУРА: [место] [название] [right-group: бейдж + победитель]
+      const rightGroup = '<div class="right-group">' + predBadge +
+        '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span></div>';
+
       const row = document.createElement('div');
       row.className = 'result-row';
-      row.innerHTML = predBadge + '<span class="place">' + (idx + 1) + '</span>' +
+      row.innerHTML = '<span class="place">' + (idx + 1) + '</span>' +
         '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div></div>' +
-        '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span>';
+        rightGroup;
       container.appendChild(row);
 
       if (isAdmin) {
@@ -812,7 +821,6 @@
       }
     });
 
-    // Процент угаданных
     if (currentUser) {
       let total = 0, correct = 0;
       MAIN_NOMINATIONS.forEach((_, idx) => {
@@ -936,7 +944,7 @@
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  console.log('%cSHUL 2026 v4.1.1 loaded', 'color:#a78bfa;font-weight:bold;');
+  console.log('%cSHUL 2026 v4.1.2 loaded', 'color:#a78bfa;font-weight:bold;');
   updateStatusBadge();
   updateUserUI();
   renderUI();
