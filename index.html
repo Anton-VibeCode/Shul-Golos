@@ -58,6 +58,7 @@
   .custom-select-option:hover { background: rgba(167, 139, 250, .2); color: #fff; }
   .custom-select-option.selected { background: rgba(167, 139, 250, .28); color: #fff; }
   .custom-select-option[data-value=""] { color: #8b8b9e; font-style: italic; }
+  .custom-select.locked .custom-select-btn { pointer-events: none; opacity: 0.65; cursor: not-allowed; }
 
   .btn-primary { width: 100%; padding: 16px; font-size: 17px; font-weight: 800; color: #07070d; background: linear-gradient(120deg, #a78bfa, #f472b6); border: none; border-radius: 14px; cursor: pointer; font-family: inherit; transition: transform .15s, box-shadow .3s; }
   .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px -8px rgba(167, 139, 250, .7); }
@@ -75,33 +76,15 @@
   .result-row .res-person { flex: 1; min-width: 0; }
   .result-row .res-person .name { font-weight: 600; color: #c9c9dd; }
   .result-row.leader .res-person .name { color: #fff; }
+  .result-row.me { border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.06); }
   .result-row .count { font-weight: 800; color: #fbbf24; flex-shrink: 0; }
   .result-row.leader { border-color: #fbbf24; background: rgba(251, 191, 36, .08); }
 
-  /* Правая группа: бейдж предсказания вплотную к победителю */
-  .result-row .right-group {
-    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
-  }
-
-  /* Бейдж предсказания (авто-ширина, примыкает к победителю) */
-  .pred-badge {
-    display: inline-block;
-    min-width: 44px; max-width: 160px;
-    padding: 5px 10px;
-    border-radius: 8px; font-size: 12px; font-weight: 700;
-    flex-shrink: 0; white-space: nowrap; overflow: hidden;
-    text-overflow: ellipsis; position: relative;
-  }
+  .result-row .right-group { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pred-badge { display: inline-block; min-width: 44px; max-width: 160px; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; position: relative; }
   .pred-badge.pred-correct { background: rgba(74, 222, 128, .18); border: 1px solid rgba(74, 222, 128, .55); color: #4ade80; }
   .pred-badge.pred-wrong { background: rgba(239, 68, 68, .15); border: 1px solid rgba(239, 68, 68, .45); color: #f87171; }
-  .pred-badge.pred-wrong::after {
-    content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
-    background: linear-gradient(to top right,
-      transparent calc(50% - 1.2px),
-      #ef4444 calc(50% - 1.2px),
-      #ef4444 calc(50% + 1.2px),
-      transparent calc(50% + 1.2px));
-  }
+  .pred-badge.pred-wrong::after { content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none; background: linear-gradient(to top right, transparent calc(50% - 1.2px), #ef4444 calc(50% - 1.2px), #ef4444 calc(50% + 1.2px), transparent calc(50% + 1.2px)); }
   .pred-badge.pred-pending { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.15); color: #8b8b9e; }
   .pred-badge.pred-empty { background: transparent; border: 1px dashed rgba(255,255,255,.1); color: #55556a; font-weight: 400; }
 
@@ -130,11 +113,36 @@
   .login-bar button.reset:hover { background: rgba(239, 68, 68, .22); }
   .login-bar button.reset-progress { border-color: rgba(251, 191, 36, .45); color: #fbbf24; background: rgba(251, 191, 36, .1); }
   .login-bar button.reset-progress:hover { background: rgba(251, 191, 36, .22); }
+  .login-bar button.end-event { border-color: rgba(244, 114, 182, .5); color: #f472b6; background: rgba(244, 114, 182, .12); }
+  .login-bar button.end-event:hover { background: rgba(244, 114, 182, .25); }
   .login-bar button[hidden] { display: none; }
   .user-label { margin-right: auto; font-size: 13px; color: #c9c9dd; font-weight: 600; }
   .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(24px); background: rgba(20, 20, 35, .96); border: 1px solid rgba(255,255,255,.15); padding: 14px 24px; border-radius: 14px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s; z-index: 100; box-shadow: 0 12px 50px rgba(0,0,0,.6); max-width: 90vw; text-align: center; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   #authScreen .error { color: #f87171; font-size: 14px; font-weight: 600; margin-top: 12px; min-height: 18px; }
+
+  /* Подтверждение голоса */
+  .confirm-box { background: rgba(255,255,255,.04); border: 1px solid rgba(74, 222, 128, .35); backdrop-filter: blur(14px); border-radius: 18px; padding: 32px 24px; text-align: center; }
+  .confirm-box .icon { font-size: 48px; margin-bottom: 14px; }
+  .confirm-box h2 { font-size: 24px; font-weight: 800; color: #4ade80; margin-bottom: 8px; }
+  .confirm-box .sub { color: #a1a1b5; font-size: 14px; margin-bottom: 20px; }
+  .confirm-data { display: inline-block; text-align: left; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 16px 20px; }
+  .confirm-data .label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: #8b8b9e; margin-bottom: 4px; }
+  .confirm-data .value { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 12px; }
+  .confirm-data .value:last-child { margin-bottom: 0; }
+
+  /* Заблокированные предсказания */
+  .prediction-locked-note { padding: 12px 16px; margin-bottom: 16px; border-radius: 12px; background: rgba(74, 222, 128, .1); border: 1px solid rgba(74, 222, 128, .35); color: #4ade80; font-size: 14px; font-weight: 600; }
+  .prediction-locked-note[hidden] { display: none; }
+
+  /* Финальный экран */
+  #finalScreen .winner-name { font-size: clamp(40px, 9vw, 84px); color: #fbbf24; font-weight: 900; letter-spacing: 2px; filter: drop-shadow(0 0 24px rgba(251,191,36,.5)); margin: 12px 0 4px; line-height: 1.05; }
+  #finalScreen .winner-label { font-size: 13px; letter-spacing: 3px; color: #8b8b9e; text-transform: uppercase; margin-bottom: 8px; }
+
+  /* Кнопка в углу */
+  #cornerBtn { position: fixed; bottom: 24px; right: 24px; padding: 14px 22px; font-size: 15px; font-weight: 800; background: linear-gradient(120deg, #a78bfa, #f472b6); color: #07070d; border: none; border-radius: 14px; cursor: pointer; box-shadow: 0 12px 40px -8px rgba(167,139,250,.7); z-index: 50; font-family: inherit; transition: transform .15s, box-shadow .3s; }
+  #cornerBtn:hover { transform: translateY(-2px); }
+  #cornerBtn[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -158,17 +166,24 @@
       <div id="authError" class="error"></div>
     </div>
 
+    <div id="finalScreen" class="welcome-screen" hidden>
+      <h1>ШУЛЬ 2026</h1>
+      <p class="winner-label">Победитель в номинации «Шуль»</p>
+      <p class="winner-name" id="finalScreenWinner">—</p>
+    </div>
+
     <div id="app" hidden>
       <div class="login-bar">
         <span id="userLabel" class="user-label"></span>
         <button id="changeUserBtn" type="button">Сменить имя</button>
+        <button id="endEventBtn" type="button" class="end-event" hidden>🏁 Конец мероприятия</button>
         <button id="resetProgressBtn" type="button" class="reset-progress" hidden>🧹 Сбросить всё</button>
         <button id="resetAccessBtn" type="button" class="reset" hidden>🚪 Выйти из админа</button>
         <button id="loginBtn" type="button">🔐 Войти как админ</button>
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v4.1.2</span>
+        <span class="version-tag" id="versionTag">v5.0</span>
       </div>
 
       <div class="tabs" id="tabs">
@@ -183,13 +198,14 @@
         <div class="card-box">
           <h2>🔮 Предсказания на основные номинации</h2>
           <p class="sub">Выбери, кто победит в каждой основной номинации. В конце узнаешь, сколько угадал.</p>
+          <div id="predictionsNote" class="prediction-locked-note" hidden>✅ Предсказания уже сохранены. Изменить нельзя.</div>
           <div id="predictionsList"></div>
           <button class="btn-primary" id="savePredictionsBtn" type="button">Сохранить предсказания</button>
         </div>
       </div>
 
       <div class="panel" id="panel-nickname" hidden>
-        <div id="gate-nickname" class="code-gate"></div>
+        <div id="gate-nickname" class="code-gate" hidden></div>
         <div id="vote-nickname" class="card-box" hidden>
           <h2>Погоняло года</h2>
           <p class="sub">Выбери победителя и вспомни, какое у него было погоняло.</p>
@@ -197,48 +213,60 @@
           <div class="field"><label>Погоняло</label><input id="nicknameText" type="text" placeholder="Напиши погоняло..."></div>
           <button class="btn-primary" id="submitNickname" type="button">Отправить голос</button>
         </div>
+        <div id="status-nickname" class="code-gate" hidden></div>
+        <div id="confirm-nickname" hidden></div>
       </div>
 
       <div class="panel" id="panel-instigator" hidden>
-        <div id="gate-instigator" class="code-gate"></div>
+        <div id="gate-instigator" class="code-gate" hidden></div>
         <div id="vote-instigator" class="card-box" hidden>
           <h2>Подстрекатель года</h2>
           <p class="sub">Кто больше всех подстрекал?</p>
           <div class="field"><label>Победитель</label><div id="wrap-instigatorWinner"></div></div>
           <button class="btn-primary" id="submitInstigator" type="button">Отправить голос</button>
         </div>
+        <div id="status-instigator" class="code-gate" hidden></div>
+        <div id="confirm-instigator" hidden></div>
       </div>
 
       <div class="panel" id="panel-pidor" hidden>
-        <div id="gate-pidor" class="code-gate"></div>
+        <div id="gate-pidor" class="code-gate" hidden></div>
         <div id="vote-pidor" class="card-box" hidden>
           <h2>ПИДОРАС года</h2>
           <p class="sub">Ну ты понял.</p>
           <div class="field"><label>Победитель</label><div id="wrap-pidorWinner"></div></div>
           <button class="btn-primary" id="submitPidor" type="button">Отправить голос</button>
         </div>
+        <div id="status-pidor" class="code-gate" hidden></div>
+        <div id="confirm-pidor" hidden></div>
       </div>
 
       <div class="panel" id="panel-results" hidden>
-        <div id="gate-results" class="code-gate"></div>
+        <div id="gate-results" class="code-gate" hidden></div>
         <div id="resultsContent" hidden>
           <div id="adminResultsBar" class="admin-results-bar" hidden>
-            <span>Уровень доступа к итогам: <b id="resultsLevelText">—</b></span>
+            <span>Уровень доступа: <b id="resultsLevelText">—</b></span>
             <button id="changeLevelBtn" type="button">Изменить уровень</button>
           </div>
-          <h2 class="section-title" id="mainSectionTitle">1. Основные номинации <span id="adminBadge" class="admin-badge" hidden>ADMIN</span></h2>
+          <h2 class="section-title" id="specialSectionTitle">СПЕЦИАЛЬНЫЕ НОМИНАЦИИ</h2>
+          <div id="specialResultsList"></div>
+          <h2 class="section-title" id="mainSectionTitle" style="margin-top:32px;">Основные номинации <span id="adminBadge" class="admin-badge" hidden>ADMIN</span></h2>
           <div id="predictionSummary" class="prediction-summary" hidden></div>
           <div id="mainResultsList"></div>
-          <h2 class="section-title" id="specialSectionTitle" style="margin-top:32px;">2. СПЕЦИАЛЬНЫЕ НОМИНАЦИИ</h2>
-          <div id="specialResultsList"></div>
+          <h2 class="section-title" id="leaderboardTitle" style="margin-top:32px;">Лучшие предсказатели</h2>
+          <div id="predictionsLeaderboard"></div>
         </div>
       </div>
     </div>
   </main>
 
+  <button id="cornerBtn" hidden>👁 Посмотреть вкладки</button>
   <div class="toast" id="toast"></div>
 
 <script>
+  /* ============================================================
+     НАСТРОЙКИ SUPABASE
+     ============================================================ */
   const SUPABASE_URL = 'https://thdxqklreiiytfocbrsh.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoZHhxa2xyZWlpeXRmb2NicnNoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDk4NzEsImV4cCI6MjExMzg4NTg3MX0.onKaunMMnZG45BPT3f-WEStHXIRUAwK1PreTjuFJ1HA';
 
@@ -247,6 +275,9 @@
   const NOM_CODES = { nickname: 'SHUL_POG', instigator: 'SHUL_POD', pidor: 'SHUL_PID' };
   const RESULTS_CODES = { ZALUPA1: 1, ZALUPA2: 2, ZALUPA3: 3 };
   const RESET_CONFIRM_CODE = 'DA';
+  const END_EVENT_CODE = 'SHULEND';
+  const UNLOCK_DURATION_MS = 5 * 60 * 1000;
+  const SHUL_NOM_INDEX = 11;
   const TAB_DEFS = [
     { key: 'predictions', unlockedLabel: '🔮 Предсказания', lockedLabel: '🔮 Предсказания' },
     { key: 'nickname',   unlockedLabel: '🏷️ Погоняло года',     lockedLabel: 'Номинация 1' },
@@ -255,11 +286,20 @@
     { key: 'results',    unlockedLabel: '🏆 Итоги',              lockedLabel: 'Итоги' }
   ];
 
-  const nomUnlocked = { nickname: false, instigator: false, pidor: false };
+  /* ============================================================
+     СОСТОЯНИЕ
+     ============================================================ */
+  const nomStates = { nickname: { unlockedUntil: null }, instigator: { unlockedUntil: null }, pidor: { unlockedUntil: null } };
   let resultsLevel = 0;
   let isAdmin = false;
   let currentUser = localStorage.getItem('shul_user') || null;
+  let eventEnded = false;
+  let viewOnly = false;
+  let shulWinner = null;
+  const userVotes = { nickname: null, instigator: null, pidor: null };
+  let userPredictions = null;
   let predictionsBuilt = false;
+  const tabStateCache = { nickname: '', instigator: '', pidor: '' };
 
   function normalizeCode(s) { return String(s).trim().toUpperCase().replace(/[\s_]/g, ''); }
 
@@ -274,6 +314,9 @@
     } catch (e) { console.error(e); return null; }
   }
 
+  /* ============================================================
+     ХЕЛПЕРЫ
+     ============================================================ */
   const toastEl = document.getElementById('toast');
   let toastTimer;
   function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200); }
@@ -314,6 +357,7 @@
     if (initialValue) applyValue(initialValue);
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      if (wrap.classList.contains('locked')) return;
       const wasOpen = !list.hidden;
       closeAllCustomSelects();
       if (!wasOpen) {
@@ -365,7 +409,51 @@
   buildCustomSelect(document.getElementById('wrap-instigatorWinner'), 'instigatorWinner', PARTICIPANTS, '— выбери участника —');
   buildCustomSelect(document.getElementById('wrap-pidorWinner'), 'pidorWinner', PARTICIPANTS, '— выбери участника —');
 
-  /* ==================== АВТОРИЗАЦИЯ ==================== */
+  /* ============================================================
+     ЭКРАНЫ
+     ============================================================ */
+  function showScreen(name) {
+    ['welcomeScreen', 'authScreen', 'finalScreen', 'app'].forEach(id => {
+      document.getElementById(id).hidden = (id !== name);
+    });
+  }
+
+  function showCurrentScreen() {
+    if (!eventEnded) viewOnly = false;
+
+    if (eventEnded && !isAdmin) {
+      if (viewOnly) {
+        showScreen('app');
+        const cb = document.getElementById('cornerBtn');
+        cb.textContent = '← Назад';
+        cb.hidden = false;
+        updateUserUI();
+        renderApp();
+      } else {
+        showScreen('finalScreen');
+        document.getElementById('finalScreenWinner').textContent = shulWinner || '—';
+        const cb = document.getElementById('cornerBtn');
+        cb.textContent = '👁 Посмотреть вкладки';
+        cb.hidden = false;
+      }
+      return;
+    }
+
+    if (!currentUser && !isAdmin) {
+      showScreen('authScreen');
+      document.getElementById('cornerBtn').hidden = true;
+      return;
+    }
+
+    showScreen('app');
+    document.getElementById('cornerBtn').hidden = true;
+    updateUserUI();
+    renderApp();
+  }
+
+  /* ============================================================
+     АВТОРИЗАЦИЯ ПО ИМЕНИ
+     ============================================================ */
   function updateUserUI() {
     const label = document.getElementById('userLabel');
     if (label) label.textContent = currentUser ? 'Вы: ' + currentUser : '';
@@ -374,30 +462,25 @@
   }
 
   document.getElementById('continueBtn').addEventListener('click', () => {
-    document.getElementById('welcomeScreen').hidden = true;
-    if (currentUser) {
-      document.getElementById('app').hidden = false;
-      updateUserUI();
-      switchTab('predictions');
+    if (!currentUser && !isAdmin && !eventEnded) {
+      showScreen('authScreen');
     } else {
-      document.getElementById('authScreen').hidden = false;
+      showCurrentScreen();
     }
   });
 
-  document.getElementById('authSubmitBtn').addEventListener('click', () => {
+  document.getElementById('authSubmitBtn').addEventListener('click', async () => {
     const name = document.getElementById('authNameInput').value.trim();
     const err = document.getElementById('authError');
     if (!name) { err.textContent = 'Введи имя'; return; }
     currentUser = name;
     localStorage.setItem('shul_user', name);
     err.textContent = '';
-    document.getElementById('authScreen').hidden = true;
-    document.getElementById('app').hidden = false;
-    updateUserUI();
-    switchTab('predictions');
+    await loadState();
+    showCurrentScreen();
   });
 
-  document.getElementById('changeUserBtn').addEventListener('click', () => {
+  document.getElementById('changeUserBtn').addEventListener('click', async () => {
     const name = prompt('Введи новое имя:', currentUser || '');
     if (name === null) return;
     const trimmed = name.trim();
@@ -406,11 +489,13 @@
     localStorage.setItem('shul_user', trimmed);
     updateUserUI();
     toast('Имя изменено на ' + trimmed);
-    if (!panels.predictions.hidden) loadPredictions();
-    if (!panels.results.hidden) renderResultsPanel();
+    await loadState();
+    if (document.getElementById('app').hidden === false) renderApp();
   });
 
-  /* ==================== ВКЛАДКИ ==================== */
+  /* ============================================================
+     ВКЛАДКИ
+     ============================================================ */
   const tabs = document.querySelectorAll('.tab');
   const panels = {
     predictions: document.getElementById('panel-predictions'),
@@ -424,37 +509,75 @@
     tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === name));
     Object.keys(panels).forEach(k => panels[k].hidden = k !== name);
     if (name === 'results') renderResultsPanel();
-    if (name === 'predictions') loadPredictions();
+    if (name === 'predictions') renderPredictionsTab();
+    if (name === 'nickname' || name === 'instigator' || name === 'pidor') renderNominationTabIfChanged(name);
   }
   tabs.forEach(tab => tab.addEventListener('click', () => switchTab(tab.dataset.tab)));
 
-  /* ==================== СОСТОЯНИЕ ==================== */
-  async function loadNominationState() {
+  /* ============================================================
+     ЗАГРУЗКА СОСТОЯНИЯ
+     ============================================================ */
+  async function loadState() {
     const client = getSupabase();
-    if (!client) { renderUI(); return; }
+    if (!client) { renderApp(); return; }
     try {
-      const { data, error } = await client.from('nomination_state').select('key, unlocked, level');
-      if (error) throw error;
-      Object.keys(nomUnlocked).forEach(k => nomUnlocked[k] = false);
+      // nomination_state
+      const { data: ns, error: nsErr } = await client.from('nomination_state').select('*');
+      if (nsErr) throw nsErr;
+      Object.keys(nomStates).forEach(k => nomStates[k].unlockedUntil = null);
       resultsLevel = 0;
-      (data || []).forEach(row => {
-        if (row.key in nomUnlocked) nomUnlocked[row.key] = !!row.unlocked;
+      eventEnded = false;
+      (ns || []).forEach(row => {
+        if (row.key in nomStates) {
+          nomStates[row.key].unlockedUntil = row.unlocked_until ? new Date(row.unlocked_until).getTime() : null;
+        }
         if (row.key === 'results') resultsLevel = row.level || 0;
+        if (row.key === 'event_ended') eventEnded = !!row.unlocked;
       });
+
+      // user votes
+      userVotes.nickname = null; userVotes.instigator = null; userVotes.pidor = null;
+      if (currentUser) {
+        const { data: votes } = await client.from('special_votes').select('*').eq('voter_name', currentUser);
+        (votes || []).forEach(v => {
+          if (v.nomination_type in userVotes) userVotes[v.nomination_type] = v;
+        });
+      }
+
+      // user predictions
+      userPredictions = null;
+      if (currentUser) {
+        const { data: preds } = await client.from('predictions').select('*').eq('user_name', currentUser);
+        if (preds && preds.length) {
+          userPredictions = {};
+          preds.forEach(p => userPredictions[p.nomination_index] = p.predicted_name);
+        }
+      }
+
+      // SHUL winner
+      try {
+        const { data: sw } = await client.from('main_winners').select('winner_name').eq('nomination_index', SHUL_NOM_INDEX).maybeSingle();
+        shulWinner = sw ? sw.winner_name : null;
+      } catch (e) { shulWinner = null; }
+
     } catch (e) { console.error('Ошибка загрузки состояния:', e); }
-    renderUI();
   }
 
+  /* ============================================================
+     ДЕЙСТВИЯ С НОМИНАЦИЯМИ
+     ============================================================ */
   async function unlockNomination(key) {
     const client = getSupabase();
     if (!client) { toast('Supabase не настроен'); return; }
     try {
+      const until = new Date(Date.now() + UNLOCK_DURATION_MS).toISOString();
       const { error } = await client.from('nomination_state')
-        .update({ unlocked: true, unlocked_at: new Date().toISOString() })
+        .update({ unlocked: true, unlocked_until: until, unlocked_at: new Date().toISOString() })
         .eq('key', key);
       if (error) throw error;
-      toast('Открыто для всех 🎉');
-      await loadNominationState();
+      toast('Открыто на 5 минут 🎉');
+      await loadState();
+      renderNominationTab(key);
     } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
   }
 
@@ -467,7 +590,26 @@
         .eq('key', 'results');
       if (error) throw error;
       toast('Итоги: ' + (level === 1 ? 'только админ' : level === 2 ? 'спец. номинации' : 'все для всех'));
-      await loadNominationState();
+      await loadState();
+      renderResultsPanel();
+    } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
+  }
+
+  async function endEvent() {
+    if (!isAdmin) { toast('Только для админа'); return; }
+    const code = prompt('Конец мероприятия?\nПосле этого пользователи увидят только финальный экран.\nВведи код подтверждения:');
+    if (code === null) return;
+    if (normalizeCode(code) !== normalizeCode(END_EVENT_CODE)) { toast('Неверный код'); return; }
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    try {
+      const { error } = await client.from('nomination_state')
+        .update({ unlocked: true, unlocked_at: new Date().toISOString() })
+        .eq('key', 'event_ended');
+      if (error) throw error;
+      toast('Мероприятие завершено 🏁');
+      await loadState();
+      showCurrentScreen();
     } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
   }
 
@@ -503,8 +645,11 @@
     }
   });
 
-  /* ==================== РЕНДЕР ==================== */
+  /* ============================================================
+     РЕНДЕР ВКЛАДОК
+     ============================================================ */
   function isResultsVisibleToViewer() {
+    if (eventEnded) return true;
     return isAdmin ? resultsLevel >= 1 : resultsLevel >= 2;
   }
 
@@ -516,40 +661,308 @@
       if (def.key === 'results') {
         tab.textContent = isResultsVisibleToViewer() ? def.unlockedLabel : def.lockedLabel;
       } else {
-        tab.textContent = nomUnlocked[def.key] ? def.unlockedLabel : def.lockedLabel;
+        const active = nomStates[def.key].unlockedUntil && Date.now() < nomStates[def.key].unlockedUntil;
+        tab.textContent = active ? def.unlockedLabel : def.lockedLabel;
       }
     });
   }
 
-  function renderGate(key) {
-    const gate = document.getElementById('gate-' + key);
-    if (!isAdmin) {
-      gate.innerHTML = `<div class="lock-icon">🔒</div><h3 class="placeholder">⏳ Дождитесь объявления номинации</h3>`;
-      return;
+  function getNomState(key) {
+    if (userVotes[key]) return 'voted';
+    if (eventEnded) return 'ended';
+    const s = nomStates[key] || {};
+    const active = s.unlockedUntil && Date.now() < s.unlockedUntil;
+    const expired = s.unlockedUntil && Date.now() >= s.unlockedUntil;
+    if (isAdmin) {
+      if (active) return 'active';
+      return expired ? 'gate-expired' : 'gate-never';
     }
-    gate.innerHTML = `
-      <div class="lock-icon">🔒</div>
-      <h3>Номинация закрыта</h3>
-      <p>Введи код, чтобы открыть номинацию для всех:<br><b>${escapeHtml(NOM_CODES[key])}</b></p>
-      <div class="field"><input id="code-${key}" type="text" placeholder="Код..."></div>
-      <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="${key}" type="button">Открыть номинацию для всех</button>
-      <div class="error" id="error-${key}"></div>
-    `;
+    if (active) return 'active';
+    if (expired) return 'expired';
+    return 'never';
   }
 
+  function renderNominationTab(key) {
+    const gate = document.getElementById('gate-' + key);
+    const vote = document.getElementById('vote-' + key);
+    const status = document.getElementById('status-' + key);
+    const confirm = document.getElementById('confirm-' + key);
+    gate.hidden = true; vote.hidden = true; status.hidden = true; confirm.hidden = true;
+
+    const st = getNomState(key);
+    tabStateCache[key] = st;
+
+    if (st === 'voted') {
+      const v = userVotes[key];
+      let dataHtml = '';
+      if (key === 'nickname') {
+        dataHtml = `<div class="label">Победитель</div><div class="value">${escapeHtml(v.target_name)}</div><div class="label">Погоняло</div><div class="value">${escapeHtml(v.nickname || '—')}</div>`;
+      } else {
+        dataHtml = `<div class="label">Победитель</div><div class="value">${escapeHtml(v.target_name)}</div>`;
+      }
+      confirm.innerHTML = `<div class="confirm-box"><div class="icon">✅</div><h2>Голос засчитан</h2><p class="sub">Изменить выбор невозможно</p><div class="confirm-data">${dataHtml}</div></div>`;
+      confirm.hidden = false;
+      return;
+    }
+
+    if (st === 'ended') {
+      status.innerHTML = `<div class="lock-icon">🏁</div><h3 class="placeholder">Мероприятие завершено</h3>`;
+      status.hidden = false;
+      return;
+    }
+
+    if (st === 'active') {
+      vote.hidden = false;
+      return;
+    }
+
+    if (st === 'expired') {
+      status.innerHTML = `<div class="lock-icon">🔒</div><h3 class="placeholder">Голосование по данной номинации завершено</h3>`;
+      status.hidden = false;
+      return;
+    }
+
+    if (st === 'never') {
+      status.innerHTML = `<div class="lock-icon">🔒</div><h3 class="placeholder">⏳ Дождитесь объявления номинации</h3>`;
+      status.hidden = false;
+      return;
+    }
+
+    if (st === 'gate-never' || st === 'gate-expired') {
+      const expired = st === 'gate-expired';
+      gate.innerHTML = `
+        <div class="lock-icon">🔒</div>
+        <h3>Номинация ${expired ? 'завершена' : 'закрыта'}</h3>
+        <p>Введи код, чтобы ${expired ? 'переоткрыть' : 'открыть'} номинацию на 5 минут:<br><b>${escapeHtml(NOM_CODES[key])}</b></p>
+        <div class="field"><input id="code-${key}" type="text" placeholder="Код..."></div>
+        <button class="btn-primary" style="max-width:280px;margin:0 auto;" data-unlock="${key}" type="button">${expired ? 'Переоткрыть на 5 минут' : 'Открыть на 5 минут'}</button>
+        <div class="error" id="error-${key}"></div>
+      `;
+      gate.hidden = false;
+      return;
+    }
+  }
+
+  function renderNominationTabIfChanged(key) {
+    const st = getNomState(key);
+    if (tabStateCache[key] !== st) {
+      renderNominationTab(key);
+    }
+  }
+
+  /* ============================================================
+     ПРЕДСКАЗАНИЯ
+     ============================================================ */
+  function buildPredictionsList() {
+    if (predictionsBuilt) return;
+    const container = document.getElementById('predictionsList');
+    container.innerHTML = '';
+    MAIN_NOMINATIONS.forEach((nom, idx) => {
+      const row = document.createElement('div');
+      row.className = 'field';
+      row.innerHTML = `<label>${escapeHtml(nom)}</label><div id="wrap-pred-${idx}"></div>`;
+      container.appendChild(row);
+      buildCustomSelect(document.getElementById('wrap-pred-' + idx), 'pred-' + idx, PARTICIPANTS, '— выбери участника —');
+    });
+    predictionsBuilt = true;
+  }
+
+  function renderPredictionsTab() {
+    buildPredictionsList();
+    const note = document.getElementById('predictionsNote');
+    const saveBtn = document.getElementById('savePredictionsBtn');
+    const locked = !!(userPredictions && Object.keys(userPredictions).length > 0);
+    const endedForUser = eventEnded && !isAdmin;
+
+    // Заполняем/сбрасываем значения
+    MAIN_NOMINATIONS.forEach((_, idx) => {
+      const val = locked ? (userPredictions[idx] || '') : '';
+      setCustomSelectById('pred-' + idx, val);
+      const wrap = document.querySelector(`[data-select-id="pred-${idx}"]`);
+      if (wrap) wrap.classList.toggle('locked', locked || endedForUser);
+    });
+
+    if (locked) {
+      note.textContent = '✅ Предсказания уже сохранены. Изменить нельзя.';
+      note.hidden = false;
+      saveBtn.hidden = true;
+    } else if (endedForUser) {
+      note.textContent = '🏁 Мероприятие завершено. Предсказания не заполнены.';
+      note.hidden = false;
+      saveBtn.hidden = true;
+    } else {
+      note.hidden = true;
+      saveBtn.hidden = false;
+    }
+  }
+
+  document.getElementById('savePredictionsBtn').addEventListener('click', async () => {
+    if (!currentUser) { toast('Войди по имени'); return; }
+    if (userPredictions && Object.keys(userPredictions).length > 0) { toast('Ты уже отправлял предсказания'); return; }
+    if (eventEnded && !isAdmin) { toast('Мероприятие завершено'); return; }
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+
+    const rows = [];
+    MAIN_NOMINATIONS.forEach((_, idx) => {
+      const input = document.getElementById('pred-' + idx);
+      const val = input ? input.value : '';
+      if (val) rows.push({ user_name: currentUser, nomination_index: idx, predicted_name: val });
+    });
+    if (!rows.length) { toast('Выбери хотя бы одно предсказание'); return; }
+
+    try {
+      const { error } = await client.from('predictions').insert(rows);
+      if (error) throw error;
+      userPredictions = {};
+      rows.forEach(r => userPredictions[r.nomination_index] = r.predicted_name);
+      toast('Предсказания сохранены 🔮');
+      renderPredictionsTab();
+    } catch (e) { toast('Ошибка: ' + e.message); }
+  });
+
+  /* ============================================================
+     ОТПРАВКА ГОЛОСОВ
+     ============================================================ */
+  async function submitVote(type, voter, winner, nickname) {
+    if (!voter) { toast('Войди по имени'); return; }
+    if (eventEnded) { toast('Мероприятие завершено'); return; }
+    if (!winner) { toast('Выбери победителя ✍️'); return; }
+    if (userVotes[type]) { toast('Ты уже голосовал в этой номинации'); return; }
+
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+
+    const payload = { nomination_type: type, voter_name: voter, target_name: winner, nickname: nickname || null };
+    try {
+      const res = await client.from('special_votes').insert([payload]);
+      if (res.error) throw res.error;
+      userVotes[type] = payload;
+      toast('🎉 Голос засчитан!');
+      renderNominationTab(type);
+      renderTabs();
+    } catch (e) { toast('Ошибка: ' + e.message); }
+  }
+
+  document.getElementById('submitNickname').addEventListener('click', () => {
+    const winner = document.getElementById('nicknameWinner').value;
+    const nick = document.getElementById('nicknameText').value.trim();
+    if (!nick) { toast('Напиши погоняло! 🏷️'); return; }
+    submitVote('nickname', currentUser, winner, nick);
+    resetCustomSelectById('nicknameWinner');
+    document.getElementById('nicknameText').value = '';
+  });
+  document.getElementById('submitInstigator').addEventListener('click', () => {
+    const winner = document.getElementById('instigatorWinner').value;
+    submitVote('instigator', currentUser, winner, null);
+    resetCustomSelectById('instigatorWinner');
+  });
+  document.getElementById('submitPidor').addEventListener('click', () => {
+    const winner = document.getElementById('pidorWinner').value;
+    submitVote('pidor', currentUser, winner, null);
+    resetCustomSelectById('pidorWinner');
+  });
+
+  /* ============================================================
+     АДМИН
+     ============================================================ */
+  async function checkAdmin() {
+    const client = getSupabase();
+    if (!client) { renderApp(); return; }
+    try {
+      const { data: { session } } = await client.auth.getSession();
+      isAdmin = !!(session && session.user);
+    } catch (e) { isAdmin = false; }
+    updateAdminUI();
+  }
+
+  function updateAdminUI() {
+    const badge = document.getElementById('adminBadge');
+    if (badge) badge.hidden = !isAdmin;
+    const loginBtn = document.getElementById('loginBtn');
+    if (loginBtn) loginBtn.textContent = isAdmin ? '✅ Админ' : '🔐 Войти как админ';
+    const resetBtn = document.getElementById('resetAccessBtn');
+    if (resetBtn) resetBtn.hidden = !isAdmin;
+    const resetProgressBtn = document.getElementById('resetProgressBtn');
+    if (resetProgressBtn) resetProgressBtn.hidden = !isAdmin;
+    const endEventBtn = document.getElementById('endEventBtn');
+    if (endEventBtn) endEventBtn.hidden = !isAdmin;
+  }
+
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    if (isAdmin) {
+      await client.auth.signOut();
+      isAdmin = false; updateAdminUI(); await loadState(); showCurrentScreen();
+      toast('Вы вышли');
+      return;
+    }
+    const email = prompt('Email администратора:');
+    if (!email) return;
+    const password = prompt('Пароль:');
+    if (!password) return;
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (error) { toast('Ошибка входа: ' + error.message); return; }
+    isAdmin = true; updateAdminUI(); await loadState();
+    showCurrentScreen();
+    toast('Вы вошли как админ 🔓');
+  });
+
+  document.getElementById('resetAccessBtn').addEventListener('click', async () => {
+    if (!isAdmin) { toast('Только для админа'); return; }
+    const code = prompt('Выйти из админа?\nВведи код подтверждения:');
+    if (code === null) return;
+    if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
+    const client = getSupabase();
+    if (client && isAdmin) { try { await client.auth.signOut(); } catch (e) {} }
+    isAdmin = false; updateAdminUI(); showCurrentScreen();
+    toast('Вы вышли из админа');
+  });
+
+  document.getElementById('resetProgressBtn').addEventListener('click', async () => {
+    if (!isAdmin) { toast('Только для админа'); return; }
+    const code = prompt('Сброс удалит ВСЕ голоса, предсказания, выборы, таймеры и закроет все вкладки.\nВведи код подтверждения:');
+    if (code === null) return;
+    if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
+    const client = getSupabase();
+    if (!client) { toast('Supabase не настроен'); return; }
+    try {
+      await client.from('special_votes').delete().gte('id', 0);
+      await client.from('main_winners').delete().gte('nomination_index', 0);
+      await client.from('predictions').delete().gte('id', 0);
+      await client.from('nomination_state')
+        .update({ unlocked: false, level: 0, unlocked_at: null, unlocked_until: null })
+        .neq('key', '');
+      toast('Всё сброшено 🧹');
+      viewOnly = false;
+      await loadState();
+      showCurrentScreen();
+    } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
+  });
+
+  document.getElementById('endEventBtn').addEventListener('click', endEvent);
+
+  /* ============================================================
+     ИТОГИ
+     ============================================================ */
   function renderResultsPanel() {
     const gate = document.getElementById('gate-results');
     const content = document.getElementById('resultsContent');
     const adminBar = document.getElementById('adminResultsBar');
-    const mainTitle = document.getElementById('mainSectionTitle');
-    const mainList = document.getElementById('mainResultsList');
     const specialTitle = document.getElementById('specialSectionTitle');
     const specialList = document.getElementById('specialResultsList');
+    const mainTitle = document.getElementById('mainSectionTitle');
+    const mainList = document.getElementById('mainResultsList');
     const predSummary = document.getElementById('predictionSummary');
+    const leaderTitle = document.getElementById('leaderboardTitle');
+    const leaderList = document.getElementById('predictionsLeaderboard');
 
     let showMain = false, showSpecial = false, showGate = false;
 
-    if (isAdmin) {
+    if (eventEnded) {
+      showMain = true; showSpecial = true;
+    } else if (isAdmin) {
       if (resultsLevel >= 1) { showMain = true; showSpecial = true; }
       else { showGate = true; }
     } else {
@@ -587,179 +1000,25 @@
       document.getElementById('resultsLevelText').textContent =
         resultsLevel === 1 ? 'только админ' :
         resultsLevel === 2 ? 'спец. номинации для всех' :
-        'все итоги для всех';
+        resultsLevel === 3 ? 'все итоги для всех' :
+        'закрыто (кроме админа)';
     }
 
     const adminBadge = document.getElementById('adminBadge');
     if (adminBadge) adminBadge.hidden = !isAdmin;
 
+    specialTitle.hidden = !showSpecial;
+    specialList.hidden = !showSpecial;
     mainTitle.hidden = !showMain;
     mainList.hidden = !showMain;
     predSummary.hidden = true;
-    specialTitle.hidden = !showSpecial;
-    specialList.hidden = !showSpecial;
+    leaderTitle.hidden = !showMain;
+    leaderList.hidden = !showMain;
 
-    if (showMain) renderMainResults();
     if (showSpecial) loadSpecialResults();
+    if (showMain) { renderMainResults(); renderPredictionsLeaderboard(); }
   }
 
-  function renderUI() {
-    renderTabs();
-    ['nickname','instigator','pidor'].forEach(key => {
-      renderGate(key);
-      document.getElementById('gate-' + key).hidden = nomUnlocked[key];
-      document.getElementById('vote-' + key).hidden = !nomUnlocked[key];
-    });
-    renderResultsPanel();
-  }
-
-  /* ==================== АДМИН ==================== */
-  async function checkAdmin() {
-    const client = getSupabase();
-    if (!client) { renderUI(); return; }
-    try {
-      const { data: { session } } = await client.auth.getSession();
-      isAdmin = !!(session && session.user);
-    } catch (e) { isAdmin = false; }
-    updateAdminUI();
-    renderUI();
-  }
-
-  function updateAdminUI() {
-    const badge = document.getElementById('adminBadge');
-    if (badge) badge.hidden = !isAdmin;
-    const loginBtn = document.getElementById('loginBtn');
-    if (loginBtn) loginBtn.textContent = isAdmin ? '✅ Админ' : '🔐 Войти как админ';
-    const resetBtn = document.getElementById('resetAccessBtn');
-    if (resetBtn) resetBtn.hidden = !isAdmin;
-    const resetProgressBtn = document.getElementById('resetProgressBtn');
-    if (resetProgressBtn) resetProgressBtn.hidden = !isAdmin;
-  }
-
-  document.getElementById('loginBtn').addEventListener('click', async () => {
-    const client = getSupabase();
-    if (!client) { toast('Supabase не настроен'); return; }
-    if (isAdmin) { await client.auth.signOut(); isAdmin = false; updateAdminUI(); renderUI(); toast('Вы вышли'); return; }
-    const email = prompt('Email администратора:');
-    if (!email) return;
-    const password = prompt('Пароль:');
-    if (!password) return;
-    const { error } = await client.auth.signInWithPassword({ email, password });
-    if (error) { toast('Ошибка входа: ' + error.message); return; }
-    isAdmin = true; updateAdminUI(); renderUI(); toast('Вы вошли как админ 🔓');
-  });
-
-  document.getElementById('resetAccessBtn').addEventListener('click', async () => {
-    if (!isAdmin) { toast('Только для админа'); return; }
-    const code = prompt('Выйти из админа?\nВведи код подтверждения:');
-    if (code === null) return;
-    if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
-    const client = getSupabase();
-    if (client && isAdmin) { try { await client.auth.signOut(); } catch (e) {} }
-    isAdmin = false; updateAdminUI(); renderUI();
-    toast('Вы вышли из админа');
-  });
-
-  document.getElementById('resetProgressBtn').addEventListener('click', async () => {
-    if (!isAdmin) { toast('Только для админа'); return; }
-    const code = prompt('Сброс удалит ВСЕ голоса, предсказания, выборы и закроет все вкладки.\nВведи код подтверждения:');
-    if (code === null) return;
-    if (normalizeCode(code) !== RESET_CONFIRM_CODE) { toast('Неверный код'); return; }
-    const client = getSupabase();
-    if (!client) { toast('Supabase не настроен'); return; }
-    try {
-      await client.from('special_votes').delete().gte('id', 0);
-      await client.from('main_winners').delete().gte('nomination_index', 0);
-      await client.from('predictions').delete().gte('id', 0);
-      await client.from('nomination_state').update({ unlocked: false, level: 0, unlocked_at: null }).neq('key', '');
-      toast('Всё сброшено 🧹');
-      await loadNominationState();
-    } catch (e) { console.error(e); toast('Ошибка: ' + e.message); }
-  });
-
-  /* ==================== ГОЛОСА ==================== */
-  async function submitVote(type, voter, winner, nickname) {
-    if (!voter) { toast('Войди по имени'); return; }
-    if (!winner) { toast('Заполни все поля! ✍️'); return; }
-    const payload = { nomination_type: type, voter_name: voter, target_name: winner, nickname: nickname || null };
-    const client = getSupabase();
-    if (!client) { toast('Supabase не настроен'); return; }
-    try {
-      const res = await client.from('special_votes').insert([payload]);
-      if (res.error) throw res.error;
-      toast('🎉 Голос принят!');
-    } catch (e) { toast('Ошибка: ' + e.message); }
-  }
-
-  document.getElementById('submitNickname').addEventListener('click', () => {
-    const winner = document.getElementById('nicknameWinner').value;
-    const nick = document.getElementById('nicknameText').value.trim();
-    if (!nick) { toast('Напиши погоняло! 🏷️'); return; }
-    submitVote('nickname', currentUser, winner, nick);
-    resetCustomSelectById('nicknameWinner');
-    document.getElementById('nicknameText').value = '';
-  });
-  document.getElementById('submitInstigator').addEventListener('click', () => {
-    const winner = document.getElementById('instigatorWinner').value;
-    submitVote('instigator', currentUser, winner, null);
-    resetCustomSelectById('instigatorWinner');
-  });
-  document.getElementById('submitPidor').addEventListener('click', () => {
-    const winner = document.getElementById('pidorWinner').value;
-    submitVote('pidor', currentUser, winner, null);
-    resetCustomSelectById('pidorWinner');
-  });
-
-  /* ==================== ПРЕДСКАЗАНИЯ ==================== */
-  function buildPredictionsList() {
-    if (predictionsBuilt) return;
-    const container = document.getElementById('predictionsList');
-    container.innerHTML = '';
-    MAIN_NOMINATIONS.forEach((nom, idx) => {
-      const row = document.createElement('div');
-      row.className = 'field';
-      row.innerHTML = `<label>${escapeHtml(nom)}</label><div id="wrap-pred-${idx}"></div>`;
-      container.appendChild(row);
-      buildCustomSelect(document.getElementById('wrap-pred-' + idx), 'pred-' + idx, PARTICIPANTS, '— выбери участника —');
-    });
-    predictionsBuilt = true;
-  }
-
-  async function loadPredictions() {
-    buildPredictionsList();
-    if (!currentUser) return;
-    const client = getSupabase();
-    if (!client) return;
-    let preds = {};
-    try {
-      const { data, error } = await client.from('predictions').select('*').eq('user_name', currentUser);
-      if (error) throw error;
-      (data || []).forEach(r => preds[r.nomination_index] = r.predicted_name);
-    } catch (e) { console.error(e); }
-    MAIN_NOMINATIONS.forEach((_, idx) => {
-      setCustomSelectById('pred-' + idx, preds[idx] || '');
-    });
-  }
-
-  document.getElementById('savePredictionsBtn').addEventListener('click', async () => {
-    if (!currentUser) { toast('Войди по имени'); return; }
-    const client = getSupabase();
-    if (!client) { toast('Supabase не настроен'); return; }
-    const rows = [];
-    MAIN_NOMINATIONS.forEach((_, idx) => {
-      const input = document.getElementById('pred-' + idx);
-      const val = input ? input.value : '';
-      if (val) rows.push({ user_name: currentUser, nomination_index: idx, predicted_name: val });
-    });
-    if (!rows.length) { toast('Выбери хотя бы одно предсказание'); return; }
-    try {
-      const { error } = await client.from('predictions').upsert(rows, { onConflict: 'user_name,nomination_index' });
-      if (error) throw error;
-      toast('Предсказания сохранены 🔮');
-    } catch (e) { toast('Ошибка: ' + e.message); }
-  });
-
-  /* ==================== ОСНОВНЫЕ РЕЗУЛЬТАТЫ + ПРЕДСКАЗАНИЯ ==================== */
   async function renderMainResults() {
     const container = document.getElementById('mainResultsList');
     const summaryEl = document.getElementById('predictionSummary');
@@ -796,19 +1055,25 @@
         predTitle = 'Твоё предсказание: ' + pred;
       }
       const predBadge = `<span class="${predCls}" title="${escapeHtml(predTitle)}">${escapeHtml(predText)}</span>`;
-
-      // НОВАЯ СТРУКТУРА: [место] [название] [right-group: бейдж + победитель]
-      const rightGroup = '<div class="right-group">' + predBadge +
-        '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span></div>';
+      const rightGroup = '<div class="right-group">' + predBadge + '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span></div>';
 
       const row = document.createElement('div');
       row.className = 'result-row';
-      row.innerHTML = '<span class="place">' + (idx + 1) + '</span>' +
-        '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div></div>' +
-        rightGroup;
+      row.innerHTML = '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div></div>' + rightGroup;
       container.appendChild(row);
 
-      if (isAdmin) {
+      if (isAdmin && !eventEnded) {
+        const edit = document.createElement('div');
+        edit.className = 'admin-edit';
+        buildCustomSelect(edit, 'main-edit-' + idx, PARTICIPANTS, '— выбрать —', saved);
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.textContent = 'Сохранить';
+        saveBtn.dataset.saveMain = idx;
+        edit.appendChild(saveBtn);
+        container.appendChild(edit);
+      } else if (isAdmin && eventEnded) {
+        // После конца мероприятия — редактирование всё равно доступно админу
         const edit = document.createElement('div');
         edit.className = 'admin-edit';
         buildCustomSelect(edit, 'main-edit-' + idx, PARTICIPANTS, '— выбрать —', saved);
@@ -844,13 +1109,18 @@
           const { error } = await getSupabase().from('main_winners').upsert({ nomination_index: Number(idx), winner_name: winner }, { onConflict: 'nomination_index' });
           if (error) { toast('Ошибка: ' + error.message); return; }
           toast('Сохранено ✅');
+          if (Number(idx) === SHUL_NOM_INDEX) {
+            shulWinner = winner;
+            if (!document.getElementById('finalScreen').hidden) {
+              document.getElementById('finalScreenWinner').textContent = winner;
+            }
+          }
           renderMainResults();
         });
       });
     }
   }
 
-  /* ==================== СПЕЦ РЕЗУЛЬТАТЫ ==================== */
   async function loadSpecialResults() {
     const container = document.getElementById('specialResultsList');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
@@ -915,25 +1185,139 @@
     }
   }
 
-  /* ==================== REALTIME ==================== */
+  async function renderPredictionsLeaderboard() {
+    const container = document.getElementById('predictionsLeaderboard');
+    container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
+    const client = getSupabase();
+    if (!client) { container.innerHTML = '<p style="color:#f87171;">Supabase не настроен</p>'; return; }
+
+    let allPreds = [];
+    let winners = {};
+    try {
+      const predRes = await client.from('predictions').select('*');
+      if (predRes.error) throw predRes.error;
+      allPreds = predRes.data || [];
+      const winRes = await client.from('main_winners').select('*');
+      if (winRes.error) throw winRes.error;
+      (winRes.data || []).forEach(r => winners[r.nomination_index] = r.winner_name);
+    } catch (e) {
+      container.innerHTML = '<p style="color:#f87171;">Ошибка загрузки</p>';
+      return;
+    }
+
+    const byUser = {};
+    allPreds.forEach(p => {
+      if (!byUser[p.user_name]) byUser[p.user_name] = { predictions: {}, correct: 0, total: 0 };
+      byUser[p.user_name].predictions[p.nomination_index] = p.predicted_name;
+    });
+
+    Object.entries(byUser).forEach(([userName, data]) => {
+      Object.entries(data.predictions).forEach(([idx, pred]) => {
+        const actual = winners[idx];
+        if (actual) {
+          data.total++;
+          if (pred === actual) data.correct++;
+        }
+      });
+    });
+
+    const sorted = Object.entries(byUser).sort((a, b) => {
+      const diff = b[1].correct - a[1].correct;
+      if (diff !== 0) return diff;
+      const pctA = a[1].total ? a[1].correct / a[1].total : 0;
+      const pctB = b[1].total ? b[1].correct / b[1].total : 0;
+      return pctB - pctA;
+    });
+
+    if (!sorted.length) {
+      container.innerHTML = '<p style="color:#55556a;font-size:14px;">Пока никто не сделал предсказаний</p>';
+      return;
+    }
+
+    container.innerHTML = '';
+    sorted.forEach(([userName, data], i) => {
+      const pct = data.total ? Math.round(data.correct / data.total * 100) : 0;
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+      const isMe = userName === currentUser;
+      const row = document.createElement('div');
+      row.className = 'result-row' + (i === 0 ? ' leader' : '') + (isMe ? ' me' : '');
+      row.innerHTML = `
+        <span class="place">${medal || (i + 1)}</span>
+        <div class="res-person"><div class="name">${escapeHtml(userName)}${isMe ? ' (ты)' : ''}</div></div>
+        <span class="count">${data.correct} / ${data.total} <span style="font-size:11px;color:#8b8b9e;">(${pct}%)</span></span>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  /* ============================================================
+     ГЛАВНЫЙ РЕНДЕР
+     ============================================================ */
+  function renderApp() {
+    renderTabs();
+    ['nickname', 'instigator', 'pidor'].forEach(renderNominationTab);
+    renderPredictionsTab();
+    renderResultsPanel();
+  }
+
+  /* ============================================================
+     КНОПКА В УГЛУ
+     ============================================================ */
+  document.getElementById('cornerBtn').addEventListener('click', () => {
+    if (eventEnded && !isAdmin && !viewOnly) {
+      viewOnly = true;
+      if (currentUser) {
+        showScreen('app');
+        document.getElementById('cornerBtn').textContent = '← Назад';
+        document.getElementById('cornerBtn').hidden = false;
+        updateUserUI();
+        renderApp();
+      } else {
+        showScreen('authScreen');
+      }
+    } else if (viewOnly) {
+      viewOnly = false;
+      showScreen('finalScreen');
+      document.getElementById('finalScreenWinner').textContent = shulWinner || '—';
+      document.getElementById('cornerBtn').textContent = '👁 Посмотреть вкладки';
+    }
+  });
+
+  /* ============================================================
+     REALTIME
+     ============================================================ */
   function initRealtime() {
     const client = getSupabase(); if (!client) return;
     try {
       client.channel('special-votes-channel')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'special_votes' }, () => {
-          if (!panels.results.hidden && resultsLevel >= (isAdmin ? 1 : 2)) loadSpecialResults();
+          if (!panels.results.hidden) loadSpecialResults();
         }).subscribe();
       client.channel('main-winners-channel')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'main_winners' }, () => {
-          if (!panels.results.hidden && resultsLevel >= (isAdmin ? 1 : 3)) renderMainResults();
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'main_winners' }, async () => {
+          try {
+            const { data: sw } = await client.from('main_winners').select('winner_name').eq('nomination_index', SHUL_NOM_INDEX).maybeSingle();
+            shulWinner = sw ? sw.winner_name : null;
+          } catch (e) {}
+          if (!document.getElementById('finalScreen').hidden) {
+            document.getElementById('finalScreenWinner').textContent = shulWinner || '—';
+          }
+          if (!panels.results.hidden) { renderMainResults(); renderPredictionsLeaderboard(); }
         }).subscribe();
       client.channel('predictions-channel')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'predictions' }, () => {
-          if (!panels.results.hidden && resultsLevel >= (isAdmin ? 1 : 3)) renderMainResults();
+          if (!panels.results.hidden) { renderMainResults(); renderPredictionsLeaderboard(); }
         }).subscribe();
       client.channel('state-channel')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'nomination_state' }, () => {
-          loadNominationState();
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'nomination_state' }, async () => {
+          await loadState();
+          const current = ['welcomeScreen', 'authScreen', 'finalScreen', 'app']
+            .find(id => !document.getElementById(id).hidden);
+          if (current !== 'welcomeScreen' && current !== 'authScreen') {
+            showCurrentScreen();
+          } else {
+            renderApp();
+          }
         }).subscribe();
     } catch (e) { console.warn(e); }
   }
@@ -944,13 +1328,37 @@
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  console.log('%cSHUL 2026 v4.1.2 loaded', 'color:#a78bfa;font-weight:bold;');
-  updateStatusBadge();
-  updateUserUI();
-  renderUI();
-  loadNominationState();
-  checkAdmin();
-  initRealtime();
+  /* ============================================================
+     ИНИЦИАЛИЗАЦИЯ
+     ============================================================ */
+  async function init() {
+    console.log('%cSHUL 2026 v5.0 loaded', 'color:#a78bfa;font-weight:bold;');
+    updateStatusBadge();
+    updateUserUI();
+    await loadState();
+    await checkAdmin();
+
+    // Если event ended — показываем финальный экран (админ видит app)
+    if (eventEnded) {
+      if (isAdmin) {
+        showScreen('app');
+        updateUserUI();
+        renderApp();
+      } else {
+        showCurrentScreen();
+      }
+    }
+    // Иначе welcomeScreen показан по умолчанию
+
+    initRealtime();
+
+    // Проверка истечения таймеров каждые 5 секунд
+    setInterval(() => {
+      ['nickname', 'instigator', 'pidor'].forEach(renderNominationTabIfChanged);
+    }, 5000);
+  }
+
+  init();
 </script>
 </body>
 </html>
