@@ -77,8 +77,12 @@
   .result-row.leader .res-person .name { color: #fff; }
   .result-row .count { font-weight: 800; color: #fbbf24; flex-shrink: 0; }
   .result-row.leader { border-color: #fbbf24; background: rgba(251, 191, 36, .08); }
+  .pred-line { margin-top: 5px; font-size: 12px; color: #a1a1b5; }
   .nicknames { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
   .nick-chip { display: inline-block; padding: 3px 9px; border-radius: 8px; background: rgba(167, 139, 250, .15); border: 1px solid rgba(167, 139, 250, .35); color: #c9c9dd; font-size: 11px; font-weight: 600; }
+  .prediction-summary { padding: 14px 16px; margin-bottom: 16px; border-radius: 12px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); color: #c9c9dd; font-size: 14px; font-weight: 600; }
+  .prediction-summary b { color: #38bdf8; }
+  .prediction-summary[hidden] { display: none; }
   .section-title { font-size: 20px; font-weight: 800; margin: 28px 0 14px; padding-bottom: 8px; border-bottom: 2px solid rgba(167, 139, 250, .35); }
   .section-title:first-child { margin-top: 0; }
   .section-title[hidden] { display: none; }
@@ -137,18 +141,27 @@
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v4.0</span>
+        <span class="version-tag" id="versionTag">v4.1</span>
       </div>
 
       <div class="tabs" id="tabs">
-        <button class="tab active" data-tab="nickname" type="button">Номинация 1</button>
+        <button class="tab active" data-tab="predictions" type="button">🔮 Предсказания</button>
+        <button class="tab" data-tab="nickname" type="button">Номинация 1</button>
         <button class="tab" data-tab="instigator" type="button">Номинация 2</button>
         <button class="tab" data-tab="pidor" type="button">Номинация 3</button>
-        <button class="tab" data-tab="predictions" type="button">🔮 Предсказания</button>
         <button class="tab" data-tab="results" type="button">Итоги</button>
       </div>
 
-      <div class="panel" id="panel-nickname">
+      <div class="panel" id="panel-predictions">
+        <div class="card-box">
+          <h2>🔮 Предсказания на основные номинации</h2>
+          <p class="sub">Выбери, кто победит в каждой основной номинации. В конце узнаешь, сколько угадал.</p>
+          <div id="predictionsList"></div>
+          <button class="btn-primary" id="savePredictionsBtn" type="button">Сохранить предсказания</button>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-nickname" hidden>
         <div id="gate-nickname" class="code-gate"></div>
         <div id="vote-nickname" class="card-box" hidden>
           <h2>Погоняло года</h2>
@@ -179,17 +192,6 @@
         </div>
       </div>
 
-      <div class="panel" id="panel-predictions" hidden>
-        <div class="card-box">
-          <h2>🔮 Предсказания на основные номинации</h2>
-          <p class="sub">Выбери, кто победит в каждой основной номинации. В конце узнаешь, сколько угадал.</p>
-          <div id="predictionsList"></div>
-          <button class="btn-primary" id="savePredictionsBtn" type="button">Сохранить предсказания</button>
-          <button class="btn-primary" id="checkPredictionsBtn" type="button" style="margin-top:10px;background:linear-gradient(120deg,#38bdf8,#22d3ee);">Проверить предсказания</button>
-          <div id="predictionResults" style="margin-top:20px;"></div>
-        </div>
-      </div>
-
       <div class="panel" id="panel-results" hidden>
         <div id="gate-results" class="code-gate"></div>
         <div id="resultsContent" hidden>
@@ -198,6 +200,7 @@
             <button id="changeLevelBtn" type="button">Изменить уровень</button>
           </div>
           <h2 class="section-title" id="mainSectionTitle">1. Основные номинации <span id="adminBadge" class="admin-badge" hidden>ADMIN</span></h2>
+          <div id="predictionSummary" class="prediction-summary" hidden></div>
           <div id="mainResultsList"></div>
           <h2 class="section-title" id="specialSectionTitle" style="margin-top:32px;">2. СПЕЦИАЛЬНЫЕ НОМИНАЦИИ</h2>
           <div id="specialResultsList"></div>
@@ -218,10 +221,10 @@
   const RESULTS_CODES = { ZALUPA1: 1, ZALUPA2: 2, ZALUPA3: 3 };
   const RESET_CONFIRM_CODE = 'DA';
   const TAB_DEFS = [
+    { key: 'predictions', unlockedLabel: '🔮 Предсказания', lockedLabel: '🔮 Предсказания' },
     { key: 'nickname',   unlockedLabel: '🏷️ Погоняло года',     lockedLabel: 'Номинация 1' },
     { key: 'instigator', unlockedLabel: '🔥 Подстрекатель года', lockedLabel: 'Номинация 2' },
     { key: 'pidor',      unlockedLabel: '💀 ПИДОРАС года',       lockedLabel: 'Номинация 3' },
-    { key: 'predictions', unlockedLabel: '🔮 Предсказания', lockedLabel: '🔮 Предсказания' },
     { key: 'results',    unlockedLabel: '🏆 Итоги',              lockedLabel: 'Итоги' }
   ];
 
@@ -348,7 +351,7 @@
     if (currentUser) {
       document.getElementById('app').hidden = false;
       updateUserUI();
-      switchTab('nickname');
+      switchTab('predictions');
     } else {
       document.getElementById('authScreen').hidden = false;
     }
@@ -364,7 +367,7 @@
     document.getElementById('authScreen').hidden = true;
     document.getElementById('app').hidden = false;
     updateUserUI();
-    switchTab('nickname');
+    switchTab('predictions');
   });
 
   document.getElementById('changeUserBtn').addEventListener('click', () => {
@@ -377,15 +380,16 @@
     updateUserUI();
     toast('Имя изменено на ' + trimmed);
     if (!panels.predictions.hidden) loadPredictions();
+    if (!panels.results.hidden) renderResultsPanel();
   });
 
   /* ==================== ВКЛАДКИ ==================== */
   const tabs = document.querySelectorAll('.tab');
   const panels = {
+    predictions: document.getElementById('panel-predictions'),
     nickname: document.getElementById('panel-nickname'),
     instigator: document.getElementById('panel-instigator'),
     pidor: document.getElementById('panel-pidor'),
-    predictions: document.getElementById('panel-predictions'),
     results: document.getElementById('panel-results')
   };
 
@@ -480,6 +484,7 @@
   function renderTabs() {
     tabs.forEach((tab, i) => {
       const def = TAB_DEFS[i];
+      if (!def) return;
       if (def.key === 'predictions') { tab.textContent = def.unlockedLabel; return; }
       if (def.key === 'results') {
         tab.textContent = isResultsVisibleToViewer() ? def.unlockedLabel : def.lockedLabel;
@@ -513,6 +518,7 @@
     const mainList = document.getElementById('mainResultsList');
     const specialTitle = document.getElementById('specialSectionTitle');
     const specialList = document.getElementById('specialResultsList');
+    const predSummary = document.getElementById('predictionSummary');
 
     let showMain = false, showSpecial = false, showGate = false;
 
@@ -562,6 +568,7 @@
 
     mainTitle.hidden = !showMain;
     mainList.hidden = !showMain;
+    predSummary.hidden = true;
     specialTitle.hidden = !showSpecial;
     specialList.hidden = !showSpecial;
 
@@ -691,23 +698,20 @@
     predictionsBuilt = true;
   }
 
-  let userPredictions = {};
-
   async function loadPredictions() {
     buildPredictionsList();
     if (!currentUser) return;
     const client = getSupabase();
     if (!client) return;
+    let preds = {};
     try {
       const { data, error } = await client.from('predictions').select('*').eq('user_name', currentUser);
       if (error) throw error;
-      userPredictions = {};
-      (data || []).forEach(r => userPredictions[r.nomination_index] = r.predicted_name);
+      (data || []).forEach(r => preds[r.nomination_index] = r.predicted_name);
     } catch (e) { console.error(e); }
     MAIN_NOMINATIONS.forEach((_, idx) => {
-      setCustomSelectById('pred-' + idx, userPredictions[idx] || '');
+      setCustomSelectById('pred-' + idx, preds[idx] || '');
     });
-    document.getElementById('predictionResults').hidden = true;
   }
 
   document.getElementById('savePredictionsBtn').addEventListener('click', async () => {
@@ -728,77 +732,40 @@
     } catch (e) { toast('Ошибка: ' + e.message); }
   });
 
-  document.getElementById('checkPredictionsBtn').addEventListener('click', async () => {
-    if (!currentUser) { toast('Войди по имени'); return; }
-    const client = getSupabase();
-    if (!client) { toast('Supabase не настроен'); return; }
-
-    let winners = {};
-    try {
-      const { data, error } = await client.from('main_winners').select('*');
-      if (error) throw error;
-      (data || []).forEach(r => winners[r.nomination_index] = r.winner_name);
-    } catch (e) { toast('Ошибка загрузки итогов'); return; }
-
-    let preds = {};
-    try {
-      const { data, error } = await client.from('predictions').select('*').eq('user_name', currentUser);
-      if (error) throw error;
-      (data || []).forEach(r => preds[r.nomination_index] = r.predicted_name);
-    } catch (e) { toast('Ошибка загрузки предсказаний'); return; }
-
-    let total = 0, correct = 0;
-    const details = [];
-    MAIN_NOMINATIONS.forEach((nom, idx) => {
-      const pred = preds[idx] || '';
-      const actual = winners[idx] || '';
-      if (pred) {
-        total++;
-        const ok = pred === actual && actual !== '';
-        if (ok) correct++;
-        details.push({ nom, pred, actual, ok });
-      }
-    });
-
-    const container = document.getElementById('predictionResults');
-    container.hidden = false;
-    if (!total) {
-      container.innerHTML = '<p style="color:#8b8b9e;">Ты ещё не сделал предсказаний.</p>';
-      return;
-    }
-    let html = `<h3 style="margin-bottom:12px;">Ты угадал <b style="color:#4ade80;">${correct}</b> из <b>${total}</b></h3>`;
-    details.forEach(d => {
-      const icon = d.actual === '' ? '⏳' : (d.ok ? '✅' : '❌');
-      html += `<div class="result-row" style="margin-bottom:8px;">
-        <span class="place">${icon}</span>
-        <div class="res-person"><div class="name">${escapeHtml(d.nom)}</div>
-        <div style="font-size:12px;color:#8b8b9e;">Ты: ${escapeHtml(d.pred || '—')} · Итог: ${escapeHtml(d.actual || 'ещё не известен')}</div></div>
-      </div>`;
-    });
-    container.innerHTML = html;
-  });
-
-  /* ==================== ОСНОВНЫЕ РЕЗУЛЬТАТЫ ==================== */
+  /* ==================== ОСНОВНЫЕ РЕЗУЛЬТАТЫ + ПРЕДСКАЗАНИЯ ==================== */
   async function renderMainResults() {
     const container = document.getElementById('mainResultsList');
+    const summaryEl = document.getElementById('predictionSummary');
     container.innerHTML = '<p style="color:#8b8b9e;">Загрузка...</p>';
+    summaryEl.hidden = true;
     const client = getSupabase();
     if (!client) { container.innerHTML = '<p style="color:#f87171;">Supabase не настроен</p>'; return; }
 
     let winners = {};
+    let preds = {};
     try {
-      const { data, error } = await client.from('main_winners').select('*');
-      if (error) throw error;
-      (data || []).forEach(r => winners[r.nomination_index] = r.winner_name);
+      const winnersRes = await client.from('main_winners').select('*');
+      if (winnersRes.error) throw winnersRes.error;
+      (winnersRes.data || []).forEach(r => winners[r.nomination_index] = r.winner_name);
+      if (currentUser) {
+        const predsRes = await client.from('predictions').select('*').eq('user_name', currentUser);
+        if (!predsRes.error) (predsRes.data || []).forEach(r => preds[r.nomination_index] = r.predicted_name);
+      }
     } catch (e) { console.error(e); }
 
     container.innerHTML = '';
     MAIN_NOMINATIONS.forEach((nom, idx) => {
       const saved = winners[idx] || '';
+      const pred = preds[idx] || '';
+      let predIcon = '';
+      if (pred && saved) predIcon = pred === saved ? ' ✅' : ' ❌';
+      else if (pred) predIcon = ' ⏳';
+      const predHtml = pred ? `<div class="pred-line">🔮 Твоё предсказание: ${escapeHtml(pred)}${predIcon}</div>` : '';
+
       const row = document.createElement('div');
       row.className = 'result-row';
       row.innerHTML = '<span class="place">' + (idx + 1) + '</span>' +
-        '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div></div>' +
+        '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div>' + predHtml + '</div>' +
         '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span>';
       container.appendChild(row);
 
@@ -814,6 +781,21 @@
         container.appendChild(edit);
       }
     });
+
+    // Процент угаданных
+    if (currentUser) {
+      let total = 0, correct = 0;
+      MAIN_NOMINATIONS.forEach((_, idx) => {
+        const pred = preds[idx];
+        const actual = winners[idx];
+        if (pred && actual) { total++; if (pred === actual) correct++; }
+      });
+      if (total > 0) {
+        const pct = Math.round(correct / total * 100);
+        summaryEl.hidden = false;
+        summaryEl.innerHTML = `🔮 ${escapeHtml(currentUser)}, ты угадал <b>${correct}</b> из <b>${total}</b> — <b>${pct}%</b>`;
+      }
+    }
 
     if (isAdmin) {
       container.querySelectorAll('[data-save-main]').forEach(btn => {
@@ -907,6 +889,10 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'main_winners' }, () => {
           if (!panels.results.hidden && resultsLevel >= (isAdmin ? 1 : 3)) renderMainResults();
         }).subscribe();
+      client.channel('predictions-channel')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'predictions' }, () => {
+          if (!panels.results.hidden && resultsLevel >= (isAdmin ? 1 : 3)) renderMainResults();
+        }).subscribe();
       client.channel('state-channel')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'nomination_state' }, () => {
           loadNominationState();
@@ -920,7 +906,7 @@
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  console.log('%cSHUL 2026 v4.0 loaded', 'color:#a78bfa;font-weight:bold;');
+  console.log('%cSHUL 2026 v4.1 loaded', 'color:#a78bfa;font-weight:bold;');
   updateStatusBadge();
   updateUserUI();
   renderUI();
