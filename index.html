@@ -77,7 +77,28 @@
   .result-row.leader .res-person .name { color: #fff; }
   .result-row .count { font-weight: 800; color: #fbbf24; flex-shrink: 0; }
   .result-row.leader { border-color: #fbbf24; background: rgba(251, 191, 36, .08); }
-  .pred-line { margin-top: 5px; font-size: 12px; color: #a1a1b5; }
+
+  /* Предсказание-бейдж слева */
+  .pred-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 122px; padding: 5px 10px; box-sizing: border-box;
+    border-radius: 8px; font-size: 12px; font-weight: 700;
+    flex-shrink: 0; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; position: relative;
+  }
+  .pred-badge.pred-correct { background: rgba(74, 222, 128, .18); border: 1px solid rgba(74, 222, 128, .55); color: #4ade80; }
+  .pred-badge.pred-wrong { background: rgba(239, 68, 68, .15); border: 1px solid rgba(239, 68, 68, .45); color: #f87171; }
+  .pred-badge.pred-wrong::after {
+    content: ''; position: absolute; inset: 0; border-radius: 8px; pointer-events: none;
+    background: linear-gradient(to top right,
+      transparent calc(50% - 1.2px),
+      #ef4444 calc(50% - 1.2px),
+      #ef4444 calc(50% + 1.2px),
+      transparent calc(50% + 1.2px));
+  }
+  .pred-badge.pred-pending { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.15); color: #8b8b9e; }
+  .pred-badge.pred-empty { background: transparent; border: 1px dashed rgba(255,255,255,.1); color: #55556a; font-weight: 400; }
+
   .nicknames { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 5px; }
   .nick-chip { display: inline-block; padding: 3px 9px; border-radius: 8px; background: rgba(167, 139, 250, .15); border: 1px solid rgba(167, 139, 250, .35); color: #c9c9dd; font-size: 11px; font-weight: 600; }
   .prediction-summary { padding: 14px 16px; margin-bottom: 16px; border-radius: 12px; background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.35); color: #c9c9dd; font-size: 14px; font-weight: 600; }
@@ -141,7 +162,7 @@
       </div>
       <div>
         <span id="statusBadge" class="status-badge offline">🟡 Оффлайн-режим</span>
-        <span class="version-tag" id="versionTag">v4.1</span>
+        <span class="version-tag" id="versionTag">v4.1.1</span>
       </div>
 
       <div class="tabs" id="tabs">
@@ -217,7 +238,7 @@
 
   const PARTICIPANTS = ['Саня','Артём','Антон','Андрей','Кирилл','Илья','Пахом','Глебов','Леша','Кирилл Джей','Ден Егор'];
   const MAIN_NOMINATIONS = ['Тухлый Дотер года','Кринж года','Грязнулька года','Ниче не эт самое года','Мем года','База года','Тиктокер года','Провокатор года','ОКАК года','Нихуя себе','Водитель года','Шуль'];
-  const NOM_CODES = { nickname: 'SHULPOG', instigator: 'SHULPOD', pidor: 'SHULPID' };
+  const NOM_CODES = { nickname: 'SHUL_POG', instigator: 'SHUL_POD', pidor: 'SHUL_PID' };
   const RESULTS_CODES = { ZALUPA1: 1, ZALUPA2: 2, ZALUPA3: 3 };
   const RESET_CONFIRM_CODE = 'DA';
   const TAB_DEFS = [
@@ -338,7 +359,7 @@
   buildCustomSelect(document.getElementById('wrap-instigatorWinner'), 'instigatorWinner', PARTICIPANTS, '— выбери участника —');
   buildCustomSelect(document.getElementById('wrap-pidorWinner'), 'pidorWinner', PARTICIPANTS, '— выбери участника —');
 
-  /* ==================== АВТОРИЗАЦИЯ ПО ИМЕНИ ==================== */
+  /* ==================== АВТОРИЗАЦИЯ ==================== */
   function updateUserUI() {
     const label = document.getElementById('userLabel');
     if (label) label.textContent = currentUser ? 'Вы: ' + currentUser : '';
@@ -457,7 +478,7 @@
       return;
     }
 
-    if (code !== NOM_CODES[key]) { errEl.textContent = 'Неверный код'; return; }
+    if (code !== normalizeCode(NOM_CODES[key])) { errEl.textContent = 'Неверный код'; return; }
     errEl.textContent = '';
     unlockNomination(key);
   }
@@ -503,7 +524,7 @@
     gate.innerHTML = `
       <div class="lock-icon">🔒</div>
       <h3>Номинация закрыта</h3>
-      <p>Введи код, чтобы открыть номинацию для всех.</p>
+      <p>Введи код, чтобы открыть номинацию для всех:<br><b>${escapeHtml(NOM_CODES[key])}</b></p>
       <div class="field"><input id="code-${key}" type="text" placeholder="Код..."></div>
       <button class="btn-primary" style="max-width:260px;margin:0 auto;" data-unlock="${key}" type="button">Открыть номинацию для всех</button>
       <div class="error" id="error-${key}"></div>
@@ -757,15 +778,24 @@
     MAIN_NOMINATIONS.forEach((nom, idx) => {
       const saved = winners[idx] || '';
       const pred = preds[idx] || '';
-      let predIcon = '';
-      if (pred && saved) predIcon = pred === saved ? ' ✅' : ' ❌';
-      else if (pred) predIcon = ' ⏳';
-      const predHtml = pred ? `<div class="pred-line">🔮 Твоё предсказание: ${escapeHtml(pred)}${predIcon}</div>` : '';
+
+      // Бейдж предсказания (слева)
+      let predCls = 'pred-badge pred-empty';
+      let predText = '—';
+      let predTitle = 'Нет предсказания';
+      if (pred) {
+        if (!saved) { predCls = 'pred-badge pred-pending'; }
+        else if (pred === saved) { predCls = 'pred-badge pred-correct'; }
+        else { predCls = 'pred-badge pred-wrong'; }
+        predText = '🔮 ' + pred;
+        predTitle = 'Твоё предсказание: ' + pred;
+      }
+      const predBadge = `<span class="${predCls}" title="${escapeHtml(predTitle)}">${escapeHtml(predText)}</span>`;
 
       const row = document.createElement('div');
       row.className = 'result-row';
-      row.innerHTML = '<span class="place">' + (idx + 1) + '</span>' +
-        '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div>' + predHtml + '</div>' +
+      row.innerHTML = predBadge + '<span class="place">' + (idx + 1) + '</span>' +
+        '<div class="res-person"><div class="name">' + escapeHtml(nom) + '</div></div>' +
         '<span class="count">' + (saved ? escapeHtml(saved) : '—') + '</span>';
       container.appendChild(row);
 
@@ -906,7 +936,7 @@
     else { badge.className = 'status-badge offline'; badge.textContent = '🟡 Оффлайн — голоса только у тебя'; }
   }
 
-  console.log('%cSHUL 2026 v4.1 loaded', 'color:#a78bfa;font-weight:bold;');
+  console.log('%cSHUL 2026 v4.1.1 loaded', 'color:#a78bfa;font-weight:bold;');
   updateStatusBadge();
   updateUserUI();
   renderUI();
